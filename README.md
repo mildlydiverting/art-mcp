@@ -5,7 +5,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server for searching museum collections and viewing artwork images and metadata — right inside Claude (or any MCP client).
 
-It works out of the box with ten sources that need **no API key**, and can pull in three more if you provide free keys.
+It works out of the box with twelve sources that need **no API key**, and can pull in six more if you provide free keys (five keys, since the two Europeana sources share one).
 
 ## Sources
 
@@ -32,9 +32,10 @@ It works out of the box with ten sources that need **no API key**, and can pull 
 
 ### Looking beyond Europe and the United States
 
-The first seven sources are all Western institutions, which meant non-Western art was only
-visible through a collecting museum's Asian or African department. The six added since
-address that directly, but the coverage is uneven in ways worth knowing up front:
+Most of the sources are Western institutions, which means non-Western art is mostly
+visible only through a collecting museum's Asian or African department. `vam`,
+`smithsonian`, `japansearch`, `tepapa` and `wikidata` address that directly, but the
+coverage is uneven in ways worth knowing up front:
 
 - **Asia is well served.** `vam` and `japansearch` are both keyless, and `smithsonian`
   adds the National Museum of Asian Art.
@@ -160,7 +161,7 @@ Restart the client, then try: *"Search the Met for Van Gogh and show me an image
 
 ### Adding API keys
 
-All optional — ten sources work without any key. The server reads keys from the process
+All optional — twelve sources work without any key. The server reads keys from the process
 environment, so pass them through your MCP client's `env` block; a bare `.env` file is
 **not** loaded automatically.
 
@@ -174,7 +175,8 @@ environment, so pass them through your MCP client's `env` block; a bare `.env` f
         "HARVARD_API_KEY": "your-key-here",
         "SMITHSONIAN_API_KEY": "your-key-here",
         "TEPAPA_API_KEY": "your-key-here",
-        "EUROPEANA_API_KEY": "your-key-here"
+        "EUROPEANA_API_KEY": "your-key-here",
+        "PARISMUSEES_API_KEY": "your-key-here"
       }
     }
   }
