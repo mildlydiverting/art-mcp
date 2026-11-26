@@ -1,4 +1,4 @@
-import { postJson } from "../lib/http.js";
+import { postJson, redact } from "../lib/http.js";
 import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 
 // Paris Musées: the 14 museums of the City of Paris (Petit Palais, Carnavalet,
@@ -22,6 +22,9 @@ const INDEX = "collections";
 /** Search asks for this many times the limit, to survive de-duplication. */
 const OVERFETCH = 3;
 const MAX_FETCH = 150;
+
+/** Longest upstream error text to pass on. */
+const ERROR_TEXT_LIMIT = 200;
 
 /** Longest description to return. */
 const DESCRIPTION_LIMIT = 2_000;
@@ -153,11 +156,14 @@ async function query<T>(text: string, variables: Record<string, unknown>): Promi
   const res = await postJson<GraphQlResponse<T>>(
     ENDPOINT,
     { query: text, variables },
-    { headers: { "auth-token": key } },
+    { headers: { "auth-token": key }, secret: key },
   );
-  // GraphQL reports failures with a 200 and an `errors` list.
+  // GraphQL reports failures with a 200 and an `errors` list. That text comes
+  // from the server, so redact the key before shortening it: cutting first
+  // could leave part of the key that no longer matches.
   if (res.errors?.length) {
-    const message = res.errors.map((e) => e.message).filter(Boolean).join("; ");
+    const joined = res.errors.map((e) => e.message).filter(Boolean).join("; ");
+    const message = redact(joined, key).slice(0, ERROR_TEXT_LIMIT);
     throw new Error(`Paris Musées API error: ${message || "unknown error"}`);
   }
   if (!res.data) throw new Error("Paris Musées API returned no data");
