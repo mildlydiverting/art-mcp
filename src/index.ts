@@ -170,7 +170,7 @@ server.registerTool(
   {
     title: "Get artwork image",
     description:
-      "Download the image for a single artwork (by source and id) and return it so it can actually be viewed, plus a short caption. Use this whenever the user wants to see a work, or when you need to judge what a work actually depicts rather than trusting its title.\n\n" +
+      "Download the image for a single artwork (by source and id) and return it so it can actually be viewed, plus a caption with the credit line and licence where the museum publishes them. Use this whenever the user wants to see a work, or when you need to judge what a work actually depicts rather than trusting its title.\n\n" +
       "Not every record has an image, and the Art Institute ('artic') serves images from a host behind a bot challenge, so those usually fail with a 403 — prefer another source when you need to display something, and fall back to the museumUrl from search results if an image cannot be fetched.",
     inputSchema: {
       source: sourceEnum.describe("The museum source the artwork belongs to."),
@@ -201,9 +201,15 @@ server.registerTool(
 
     try {
       const { base64, mimeType } = await fetchImage(url);
-      const caption = [artwork.title, artwork.artist, artwork.date]
+      // Credit and licence travel with the image, so a reused image keeps them.
+      const caption = [
+        [artwork.title, artwork.artist, artwork.date].filter(Boolean).join(" — "),
+        artwork.creditLine && `Credit: ${artwork.creditLine}`,
+        artwork.license && `Licence: ${artwork.license}`,
+        artwork.museumUrl,
+      ]
         .filter(Boolean)
-        .join(" — ");
+        .join("\n");
       return {
         content: [
           { type: "text" as const, text: caption || `${source}/${id}` },
