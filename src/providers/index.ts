@@ -14,6 +14,7 @@ import { smithsonianProvider } from "./smithsonian.js";
 import { smkProvider } from "./smk.js";
 import { tepapaProvider } from "./tepapa.js";
 import { vamProvider } from "./vam.js";
+import { wellcomeLibraryProvider, wellcomeProvider } from "./wellcome.js";
 import { whitneyProvider } from "./whitney.js";
 import { wikidataProvider } from "./wikidata.js";
 
@@ -36,6 +37,8 @@ export const providers: Provider[] = [
   europeanaProvider,
   europeanaArchivesProvider,
   parisMuseesProvider,
+  wellcomeProvider,
+  wellcomeLibraryProvider,
   wikidataProvider,
 ];
 

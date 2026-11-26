@@ -17,6 +17,8 @@ export const SOURCES = [
   "europeana",
   "europeana-archives",
   "parismusees",
+  "wellcome",
+  "wellcome-library",
   "wikidata",
 ] as const;
 

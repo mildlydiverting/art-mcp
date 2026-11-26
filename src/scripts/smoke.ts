@@ -34,6 +34,8 @@ const QUERIES: Record<Source, string> = {
   "europeana-archives": "Dickens",
   // French-language catalogue.
   parismusees: "Monet",
+  wellcome: "Gillray",
+  "wellcome-library": "Culpeper herbal",
   wikidata: "Tarsila do Amaral",
 };
 

@@ -5,7 +5,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server for searching museum collections and viewing artwork images and metadata — right inside Claude (or any MCP client).
 
-It works out of the box with twelve sources that need **no API key**, and can pull in six more if you provide free keys (five keys, since the two Europeana sources share one).
+It works out of the box with fourteen sources that need **no API key**, and can pull in six more if you provide free keys (five keys, since the two Europeana sources share one).
 
 ## Sources
 
@@ -22,6 +22,8 @@ It works out of the box with twelve sources that need **no API key**, and can pu
 | J. Paul Getty Museum | `getty` | European painting, drawings, photographs, manuscripts | none |
 | Victoria and Albert Museum | `vam` | Chinese, Japanese, Korean, South & SE Asian, Islamic, African | none |
 | Japan Search | `japansearch` | Japanese art, prints, manuscripts | none |
+| Wellcome Collection | `wellcome` | Medicine, health and the body: prints, drawings, photographs, ephemera, manuscripts, film, audio | none |
+| Wellcome Collection, books and archives | `wellcome-library` | Books, journals and archives on medicine and its history. Searched only when named, never by `all` | none |
 | Wikidata / Wikimedia Commons | `wikidata` | Latin America and anywhere without a museum API | none |
 | Harvard Art Museums | `harvard` | Encyclopaedic | free ([request one](https://docs.google.com/forms/d/1Fe1H4nOhFkrLpaeBpLAnSrIMYvcAxnYWm0IU9a6IkFA/viewform)) |
 | Smithsonian Open Access | `smithsonian` | African, Asian, Indigenous American | free ([sign up](https://api.data.gov/signup/)) |
@@ -113,6 +115,27 @@ then add a token under *Mon compte* > *Modifier* > *Auth Tokens*.
   medium size.
 - **1,000 requests a day** on the public API. Each search and each `get_artwork` is
   one request; image downloads come from the public website and do not count.
+
+### A note on Wellcome Collection
+
+[Wellcome Collection](https://wellcomecollection.org) is a London museum and library of
+health and the human condition. Its [Catalogue API](https://developers.wellcomecollection.org/docs/catalogue)
+needs no key. Two sources share one adapter:
+
+- **`wellcome`** searches what you can look at or play: pictures and photographs,
+  ephemera (posters, leaflets, trade cards), manuscripts, film, video, audio, maps and a
+  few objects.
+- **`wellcome-library`** searches books, journals and archives. They make up most of the
+  catalogue, so they are searched only when named.
+- **Rights are per item and always reported.** Images and recordings carry anything from
+  the Public Domain Mark to CC BY-NC; `license` gives Wellcome's own wording and the
+  licence URL, and `creditLine` the credit Wellcome asks for (`Source: Wellcome
+  Collection`, with the reference number). Nothing is filtered out by licence.
+- **Content advisories.** Some material (medical photography, human remains) is marked
+  "Open with advisory"; the description says so first.
+- **Most museum objects are elsewhere.** Henry Wellcome's object collection has been on
+  long-term loan to the Science Museum since 1976, so `3-D Objects` here is a small set.
+- Items that need a reader's login have no image URL, only the link to Wellcome's page.
 
 ### A note on Rijksmuseum
 
