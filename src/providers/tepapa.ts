@@ -186,7 +186,10 @@ export const tepapaProvider: Provider = {
     // so a bare keyword returns books *about* korowai above any actual cloak.
     const q = `(${query}) AND type:Object AND _exists_:hasRepresentation`;
     const url = `${BASE}/search?q=${encodeURIComponent(q)}&size=${limit}`;
-    const res = await getJson<TepapaSearchResponse>(url, { headers: headers(key) });
+    const res = await getJson<TepapaSearchResponse>(url, {
+      headers: headers(key),
+      secret: key,
+    });
     return (res.results ?? []).map(toCompact);
   },
 
@@ -195,7 +198,7 @@ export const tepapaProvider: Provider = {
     if (!key) throw new Error("TEPAPA_API_KEY is not set");
     const res = await getJson<TepapaObject>(
       `${BASE}/object/${encodeURIComponent(id)}`,
-      { headers: headers(key) },
+      { headers: headers(key), secret: key },
     );
     return toDetail({ ...res, id: res.id ?? id });
   },

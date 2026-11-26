@@ -13,6 +13,8 @@ is remote `upstream`.
 - `src/providers/*.ts`: one file per museum source. `index.ts` lists them all.
 - `src/lib/`: shared helpers (HTTP, images, IIIF, concurrency).
 - `src/scripts/smoke.ts`: live smoke test. Run with `npm run smoke`.
+- `test/*.test.ts`: offline unit tests (Node's test runner, local servers). Run
+  with `npm test`.
 - `.env.example`: shows which API keys exist.
 
 ## Sources (18)
@@ -230,6 +232,13 @@ the rest one commit per provider. Build on its own branch from `main`.
   check them (it makes live calls).
 - Rebuild and restart the MCP server after changes, or the client keeps
   running old code.
+- A provider that sends an API key must pass it as `secret` to `getJson` or
+  `postJson`. That refuses redirects (fetch would resend a custom key header
+  to the new host) and redacts the key from errors. Same hardening as
+  open-museum-mcp PR #229.
+- `fix/key-safety` is based on this fork's `main`, not `upstream/main`: it
+  touches Europeana and the `http.ts` timeout fix, which upstream doesn't
+  have yet.
 
 ## Kim's preferences
 

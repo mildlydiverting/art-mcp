@@ -282,6 +282,7 @@ function makeProvider(
         `${BASE}/search.json?${params}`,
         {
           headers: { "X-Api-Key": key },
+          secret: key,
         },
       );
       return (res.items ?? []).map((item) => toCompact(item, sourceId));
@@ -299,6 +300,7 @@ function makeProvider(
         .join("/");
       const res = await getJson<RecordResponse>(`${BASE}/${path}.json`, {
         headers: { "X-Api-Key": key },
+        secret: key,
       });
       if (!res.object)
         throw new Error(`No Europeana record found for '${id}'.`);
