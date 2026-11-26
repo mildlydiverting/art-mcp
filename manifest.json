@@ -1,0 +1,106 @@
+{
+  "manifest_version": "0.3",
+  "name": "art-mcp",
+  "display_name": "Art MCP",
+  "version": "0.2.1",
+  "description": "Search museum collections and view artwork images, metadata, licences and credit lines.",
+  "long_description": "Search twenty museum and archive sources at once and view their images in the conversation. Fourteen need no API key: the Met, the Art Institute of Chicago, Cleveland, the Rijksmuseum, the National Gallery (London), the Whitney, SMK, RISD (metadata only), the Getty, the V&A, Japan Search, Wellcome Collection (images, and books and archives) and Wikidata / Wikimedia Commons. Free keys unlock six more: Harvard Art Museums, Smithsonian Open Access, Te Papa, Europeana (images, and library and archive material) and Paris Musées. Every result carries the museum's own licence wording and credit line where it publishes them, so you can check reuse before relying on a work. Search matches keywords against catalogue metadata: artist names, titles, cultures and periods work best.",
+  "author": {
+    "name": "Lucas Gonçalves",
+    "email": "lucaspufe@gmail.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/puf3zin/art-mcp"
+  },
+  "homepage": "https://github.com/puf3zin/art-mcp#readme",
+  "documentation": "https://github.com/puf3zin/art-mcp#readme",
+  "support": "https://github.com/puf3zin/art-mcp/issues",
+  "license": "MIT",
+  "keywords": [
+    "museum",
+    "art",
+    "art-history",
+    "paintings",
+    "open-access",
+    "iiif",
+    "cultural-heritage",
+    "digital-archives"
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "dist/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/index.js"],
+      "env": {
+        "HARVARD_API_KEY": "${user_config.harvard_api_key}",
+        "SMITHSONIAN_API_KEY": "${user_config.smithsonian_api_key}",
+        "TEPAPA_API_KEY": "${user_config.tepapa_api_key}",
+        "EUROPEANA_API_KEY": "${user_config.europeana_api_key}",
+        "PARISMUSEES_API_KEY": "${user_config.parismusees_api_key}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "list_sources",
+      "description": "List the museum sources and whether each is available. Sources that need a key are unavailable until it is set."
+    },
+    {
+      "name": "search_artworks",
+      "description": "Keyword search across one or all museum sources. Returns compact results with a source and id for the other tools."
+    },
+    {
+      "name": "get_artwork",
+      "description": "Full catalogue details for one artwork: medium, dimensions, culture, credit line, and the museum's own licence wording."
+    },
+    {
+      "name": "get_artwork_image",
+      "description": "Fetch an artwork's image so it can be viewed, with a caption giving the credit line, licence and link."
+    }
+  ],
+  "user_config": {
+    "harvard_api_key": {
+      "type": "string",
+      "title": "Harvard Art Museums API key",
+      "description": "Optional. Free key, requested at https://docs.google.com/forms/d/1Fe1H4nOhFkrLpaeBpLAnSrIMYvcAxnYWm0IU9a6IkFA/viewform, unlocks Harvard Art Museums. Without it, that source is skipped.",
+      "sensitive": true,
+      "required": false
+    },
+    "smithsonian_api_key": {
+      "type": "string",
+      "title": "Smithsonian API key",
+      "description": "Optional. Free, instant key from https://api.data.gov/signup/ unlocks Smithsonian Open Access (African, Asian and American Indian museums). Without it, that source is skipped.",
+      "sensitive": true,
+      "required": false
+    },
+    "tepapa_api_key": {
+      "type": "string",
+      "title": "Te Papa API key",
+      "description": "Optional. Free key from https://data.tepapa.govt.nz/docs/register.html unlocks the Museum of New Zealand Te Papa Tongarewa. Without it, that source is skipped.",
+      "sensitive": true,
+      "required": false
+    },
+    "europeana_api_key": {
+      "type": "string",
+      "title": "Europeana API key",
+      "description": "Optional. Free key from https://pro.europeana.eu/pages/get-api unlocks both Europeana sources. Without it, they are skipped.",
+      "sensitive": true,
+      "required": false
+    },
+    "parismusees_api_key": {
+      "type": "string",
+      "title": "Paris Musées API token",
+      "description": "Optional. Free token from https://apicollections.parismusees.paris.fr/ (\"Mon compte\" > \"Modifier\" > \"Auth Tokens\") unlocks the 14 City of Paris museums. Records are in French. Without it, that source is skipped.",
+      "sensitive": true,
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=18"
+    }
+  }
+}

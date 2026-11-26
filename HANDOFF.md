@@ -13,6 +13,11 @@ is remote `upstream`.
 - `src/providers/*.ts`: one file per museum source. `index.ts` lists them all.
 - `src/lib/`: shared helpers (HTTP, images, IIIF, concurrency).
 - `src/scripts/smoke.ts`: live smoke test. Run with `npm run smoke`.
+- `manifest.json` + `scripts/build-mcpb.mjs`: the Claude Desktop bundle.
+  `npm run build:mcpb` writes `art-mcp.mcpb` (git-ignored; attach it to a
+  release). `test/manifest.test.ts` fails if the manifest's version, tools or
+  API keys drift from the code, so update the manifest when any of those
+  change.
 - `test/*.test.ts`: offline unit tests (Node's test runner, local servers). Run
   with `npm test`.
 - `.env.example`: shows which API keys exist.

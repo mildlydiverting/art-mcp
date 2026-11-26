@@ -165,7 +165,22 @@ No install step — `npx` fetches the package on demand.
 claude mcp add art-mcp -- npx -y art-mcp
 ```
 
-### Claude Desktop
+### Claude Desktop: one-click bundle
+
+Double-click `art-mcp.mcpb` to install it in Claude Desktop. It asks for the optional API
+keys during setup, and you can change them later in Settings > Extensions. The bundle
+includes everything it needs, so there's no `npx` step.
+
+To build the bundle yourself:
+
+```bash
+npm install
+npm run build:mcpb
+```
+
+This runs the tests, then writes `art-mcp.mcpb` to the project folder.
+
+### Claude Desktop: config file
 
 Add to `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`):
 
@@ -184,7 +199,7 @@ Restart the client, then try: *"Search the Met for Van Gogh and show me an image
 
 ### Adding API keys
 
-All optional — twelve sources work without any key. The server reads keys from the process
+All optional — fourteen sources work without any key. The server reads keys from the process
 environment, so pass them through your MCP client's `env` block; a bare `.env` file is
 **not** loaded automatically.
 

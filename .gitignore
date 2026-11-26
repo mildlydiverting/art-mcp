@@ -1,5 +1,7 @@
 node_modules/
 dist/
+mcpb-build/
+*.mcpb
 .env
 *.log
 .DS_Store
