@@ -67,7 +67,7 @@ export const harvardProvider: Provider = {
     const url = `${BASE}/object?apikey=${key}&q=${encodeURIComponent(
       query,
     )}&size=${limit}&hasimage=1&sort=rank`;
-    const res = await getJson<HarvardSearchResponse>(url);
+    const res = await getJson<HarvardSearchResponse>(url, { secret: key });
     return (res.records ?? []).map(toCompact);
   },
 
@@ -75,7 +75,7 @@ export const harvardProvider: Provider = {
     const key = apiKey();
     if (!key) throw new Error("HARVARD_API_KEY is not set");
     const url = `${BASE}/object/${encodeURIComponent(id)}?apikey=${key}`;
-    const res = await getJson<HarvardObject>(url);
+    const res = await getJson<HarvardObject>(url, { secret: key });
     return toDetail(res);
   },
 };

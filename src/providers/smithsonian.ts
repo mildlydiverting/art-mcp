@@ -245,7 +245,7 @@ export const smithsonianProvider: Provider = {
     const url = `${BASE}/search?q=${encodeURIComponent(
       q,
     )}&rows=${limit}&api_key=${encodeURIComponent(key)}`;
-    const res = await getJson<EdanSearchResponse>(url);
+    const res = await getJson<EdanSearchResponse>(url, { secret: key });
     return (res.response?.rows ?? []).map(toCompact);
   },
 
@@ -257,7 +257,7 @@ export const smithsonianProvider: Provider = {
     const url = `${BASE}/content/${encodeURIComponent(
       id,
     )}?api_key=${encodeURIComponent(key)}`;
-    const res = await getJson<EdanContentResponse>(url);
+    const res = await getJson<EdanContentResponse>(url, { secret: key });
     if (!res.response) throw new Error(`No Smithsonian record ${id}`);
     return toDetail(res.response);
   },

@@ -23,6 +23,22 @@ function hostHeaders(url: string): Record<string, string> {
   return {};
 }
 
+const REDACTED = "[redacted]";
+
+/**
+ * Replace every occurrence of `secret` in `text`, raw or URL-encoded, with
+ * `[redacted]`. Plain string search, not a regular expression, so a key full
+ * of punctuation needs no escaping and long input cannot slow it down.
+ */
+export function redact(text: string, secret: string | undefined): string {
+  if (!secret) return text;
+  let out = text;
+  for (const form of new Set([secret, encodeURIComponent(secret)])) {
+    out = out.split(form).join(REDACTED);
+  }
+  return out;
+}
+
 export class HttpError extends Error {
   constructor(
     message: string,
@@ -44,13 +60,21 @@ async function request<T>(
   init: RequestInit,
   timeoutMs: number | undefined,
   read: (res: Response) => Promise<T>,
+  secret?: string,
 ): Promise<T> {
   timeoutMs ??= DEFAULT_TIMEOUT_MS;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  // Errors keep the URL for debugging, so a key in the query string goes too.
+  const fail = (message: string, status?: number) =>
+    new HttpError(redact(message, secret), status, redact(url, secret));
   try {
     const res = await fetch(url, {
       ...init,
+      // A request that carries a key never follows a redirect. On a
+      // cross-origin redirect fetch drops only `Authorization` and cookies, so
+      // a custom header such as `x-api-key` would go to the new host.
+      ...(secret ? { redirect: "error" as const } : {}),
       signal: controller.signal,
       headers: {
         "User-Agent": USER_AGENT,
@@ -59,25 +83,40 @@ async function request<T>(
       },
     });
     if (!res.ok) {
-      throw new HttpError(
-        `Request failed with status ${res.status} ${res.statusText}`,
-        res.status,
-        url,
-      );
+      throw fail(`Request failed with status ${res.status} ${res.statusText}`, res.status);
     }
     return await read(res);
   } catch (err) {
     if (err instanceof HttpError) throw err;
     if (err instanceof Error && err.name === "AbortError") {
-      throw new HttpError(`Request timed out after ${timeoutMs}ms`, undefined, url);
+      throw fail(`Request timed out after ${timeoutMs}ms`);
     }
-    throw new HttpError(
-      `Request failed: ${err instanceof Error ? err.message : String(err)}`,
-      undefined,
-      url,
-    );
+    if (secret && isRedirectRefusal(err)) {
+      throw fail("Refused a redirect on a request that carries an API key");
+    }
+    throw fail(`Request failed: ${err instanceof Error ? err.message : String(err)}`);
   } finally {
     clearTimeout(timer);
+  }
+}
+
+/** Node's fetch (undici) reports `redirect: "error"` as "unexpected redirect". */
+function isRedirectRefusal(err: unknown): boolean {
+  const cause = err instanceof Error ? err.cause : undefined;
+  return cause instanceof Error && /redirect/i.test(cause.message);
+}
+
+/**
+ * Parse a body as JSON with a fixed error message. `res.json()` throws V8's
+ * SyntaxError, which quotes the start of the body: if an upstream echoed the
+ * key back, the key would end up in the error shown to the user.
+ */
+async function readJson<T>(res: Response): Promise<T> {
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new HttpError("Response was not valid JSON", res.status);
   }
 }
 
@@ -85,6 +124,11 @@ export interface JsonOptions {
   timeoutMs?: number;
   /** Extra request headers, e.g. an `x-api-key` or a non-default `Accept`. */
   headers?: Record<string, string>;
+  /**
+   * The API key or token this request carries, in a header or in the URL.
+   * When set, redirects are refused and the key is redacted from errors.
+   */
+  secret?: string;
 }
 
 /** Fetch a URL and parse the body as JSON. */
@@ -93,13 +137,14 @@ export async function getJson<T = unknown>(
   options?: number | JsonOptions,
 ): Promise<T> {
   // The second argument used to be a bare timeout; keep that call shape working.
-  const { timeoutMs, headers }: JsonOptions =
+  const { timeoutMs, headers, secret }: JsonOptions =
     typeof options === "number" ? { timeoutMs: options } : (options ?? {});
   return request(
     url,
     { headers: { Accept: "application/json", ...headers } },
     timeoutMs,
-    async (res) => (await res.json()) as T,
+    readJson<T>,
+    secret,
   );
 }
 
@@ -121,7 +166,8 @@ export async function postJson<T = unknown>(
       },
     },
     options.timeoutMs,
-    async (res) => (await res.json()) as T,
+    readJson<T>,
+    options.secret,
   );
 }
 
