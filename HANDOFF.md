@@ -1,6 +1,6 @@
 # Handover
 
-Last updated: 2026-11-08
+Last updated: 2026-11-26
 
 ## What this is
 
@@ -17,18 +17,19 @@ is remote `upstream`.
   with `npm test`.
 - `.env.example`: shows which API keys exist.
 
-## Sources (18)
+## Sources (20)
 
 Keyless: `met`, `artic`, `cleveland`, `rijksmuseum`, `nationalgallery`,
-`whitney`, `smk`, `risd`, `getty`, `vam`, `japansearch`, `wikidata`.
+`whitney`, `smk`, `risd`, `getty`, `vam`, `japansearch`, `wellcome`,
+`wellcome-library`, `wikidata`.
 Need a key in `.env`: `harvard` (`HARVARD_API_KEY`), `smithsonian`
 (`SMITHSONIAN_API_KEY`), `tepapa` (`TEPAPA_API_KEY`), `europeana` and
 `europeana-archives` (both `EUROPEANA_API_KEY`), `parismusees`
 (`PARISMUSEES_API_KEY`). A source with no key is
 skipped, not an error.
 
-`europeana-archives` (library and archive material) is **only searched when
-named**: `all` skips it. It uses the optional `Provider.onlyWhenNamed` flag.
+`europeana-archives` and `wellcome-library` (library and archive material) are
+**only searched when named**: `all` skips them. It uses the optional `Provider.onlyWhenNamed` flag.
 
 ## Fixes (2026-11-04/05)
 
@@ -137,6 +138,38 @@ Branch `add-parismusees`, cut from `main`. `parismusees`, key
 - The server sometimes returns a bare 500 for a valid request that succeeds
   when repeated. open-museum-mcp retries once; this provider does not.
 
+## Wellcome Collection (2026-11-26)
+
+Branch `add-wellcome`, cut from `add-parismusees` (so it carries Paris Musées and
+the key-safety fix). Keyless Catalogue API,
+`https://api.wellcomecollection.org/catalogue/v2/works`.
+
+- Two sources, one adapter (`src/providers/wellcome.ts`), split by `workType` id:
+  `wellcome` = Pictures, Digital Images, Ephemera, Manuscripts, Videos, Film,
+  Audio, 3-D Objects, Maps, Music; `wellcome-library` = Books, E-books, Journals,
+  E-journals, Archives and manuscripts, Born-digital archives, dissertations,
+  CD-Roms (named only). A format Wellcome adds later is in neither list.
+- **No licence filter** (Kim's decision: this fork is for curiosity, not a
+  CC0-only reuse tool). Every detail carries `license` (Wellcome's label plus
+  URL) and `creditLine` ("Source: Wellcome Collection, <reference number>").
+  `isPublicDomain` only for the Public Domain Mark.
+- Rights come from the IIIF image location, else the IIIF manifest (film,
+  audio, books). Access status `open-with-advisory` puts a content advisory
+  first in the description; statuses other than open/advisory (login needed)
+  give no image URLs.
+- `imageUrl` is IIIF `full/843,`; `fullImageUrl` is `full/full`. Thumbnail is
+  Wellcome's own, kept as given.
+- Medium = genres; dimensions = `physicalDescription`; department = format.
+- Counts on 2026-11-26: 1.14M works; 82k with a IIIF image (48k Pictures,
+  25k Digital Images, 9k archives, 27 objects). Henry Wellcome's objects are on
+  loan to the Science Museum since 1976 (possible future source).
+- Offline tests: `test/wellcome.test.ts` (7, local stand-in server). Passed when
+  compiled with tsc and run with `node --test`; not yet run with `npm test` on
+  the Mac, and **not yet checked live** (`npm run smoke`, queries "Gillray" and
+  "Culpeper herbal").
+- Also on this branch: `get_artwork_image` captions now carry credit line,
+  licence and museum link, for every source (own commit, can be cherry-picked).
+
 ## Known source problems
 
 - **Cloudflare bot challenges (403 with `cf-mitigated: challenge`)** block:
@@ -211,9 +244,10 @@ the rest one commit per provider. Build on its own branch from `main`.
 
 1. PR the providers upstream if wanted (upstream has not acted on PRs #2-#4;
    the Art Institute fix is its own PR from `fix/artic-user-agent`).
-2. Museum Data Service, once there is a working Search API token.
-3. Decide the facets plan (shape, date policy, when to start).
-4. Build the saved test data (see "Saved test data" above).
+2. Museum Data Service: Kim has a Search API token now (2026-11-26). Next after Wellcome.
+3. Yale Center for British Art via LUX, after MDS.
+4. Decide the facets plan (shape, date policy, when to start).
+5. Build the saved test data (see "Saved test data" above).
 
 ## Running locally
 
