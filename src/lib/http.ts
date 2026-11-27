@@ -3,7 +3,7 @@ import { VERSION } from "../version.js";
 const DEFAULT_TIMEOUT_MS = 15_000;
 
 // Sent on every museum request, so it should say which version is calling.
-const USER_AGENT = `art-mcp/${VERSION} (+https://github.com/puf3zin/art-mcp; MCP server)`;
+const USER_AGENT = `art-mcp/${VERSION} (+https://github.com/mildlydiverting/art-mcp; MCP server)`;
 
 /**
  * The Art Institute of Chicago asks API clients to identify themselves in an

@@ -4,19 +4,21 @@
   "display_name": "Art MCP",
   "version": "0.2.1",
   "description": "Search museum collections and view artwork images, metadata, licences and credit lines.",
-  "long_description": "Search twenty museum and archive sources at once and view their images in the conversation. Fourteen need no API key: the Met, the Art Institute of Chicago, Cleveland, the Rijksmuseum, the National Gallery (London), the Whitney, SMK, RISD (metadata only), the Getty, the V&A, Japan Search, Wellcome Collection (images, and books and archives) and Wikidata / Wikimedia Commons. Free keys unlock six more: Harvard Art Museums, Smithsonian Open Access, Te Papa, Europeana (images, and library and archive material) and Paris Musées. Every result carries the museum's own licence wording and credit line where it publishes them, so you can check reuse before relying on a work. Search matches keywords against catalogue metadata: artist names, titles, cultures and periods work best.",
+  "long_description": "Search twenty museum and archive sources at once and view their images in the conversation. Fourteen need no API key: the Met, the Art Institute of Chicago, Cleveland, the Rijksmuseum, the National Gallery (London), the Whitney, SMK, RISD (metadata only), the Getty, the V&A, Japan Search, Wellcome Collection (images, and books and archives) and Wikidata / Wikimedia Commons. Free keys unlock six more: Harvard Art Museums, Smithsonian Open Access, Te Papa, Europeana (images, and library and archive material) and Paris Musées. Every result carries the museum's own licence wording and credit line where it publishes them, so you can check reuse before relying on a work. Search matches keywords against catalogue metadata: artist names, titles, cultures and periods work best. Kim Plowright's fork of art-mcp by Lucas Gonçalves.",
   "author": {
-    "name": "Lucas Gonçalves",
-    "email": "lucaspufe@gmail.com"
+    "name": "Kim Plowright",
+    "email": "kim@mildlydiverting.com",
+    "url": "https://mildlydiverting.com"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/puf3zin/art-mcp"
+    "url": "https://github.com/mildlydiverting/art-mcp"
   },
-  "homepage": "https://github.com/puf3zin/art-mcp#readme",
-  "documentation": "https://github.com/puf3zin/art-mcp#readme",
-  "support": "https://github.com/puf3zin/art-mcp/issues",
+  "homepage": "https://github.com/mildlydiverting/art-mcp#readme",
+  "documentation": "https://github.com/mildlydiverting/art-mcp#readme",
+  "support": "https://github.com/mildlydiverting/art-mcp/issues",
   "license": "MIT",
+  "privacy_policies": ["https://github.com/mildlydiverting/art-mcp#privacy"],
   "keywords": [
     "museum",
     "art",

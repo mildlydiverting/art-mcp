@@ -1,7 +1,6 @@
 # art-mcp
 
-[![npm](https://img.shields.io/npm/v/art-mcp)](https://www.npmjs.com/package/art-mcp)
-[![Nightly smoke test](https://github.com/puf3zin/art-mcp/actions/workflows/smoke.yml/badge.svg)](https://github.com/puf3zin/art-mcp/actions/workflows/smoke.yml)
+[![Nightly smoke test](https://github.com/mildlydiverting/art-mcp/actions/workflows/smoke.yml/badge.svg)](https://github.com/mildlydiverting/art-mcp/actions/workflows/smoke.yml)
 
 An [MCP](https://modelcontextprotocol.io) server for searching museum collections and viewing artwork images and metadata — right inside Claude (or any MCP client).
 
@@ -224,6 +223,105 @@ environment, so pass them through your MCP client's `env` block; a bare `.env` f
 `SMITHSONIAN_API_KEY` is the one most worth setting: it is instant and self-service from
 [api.data.gov](https://api.data.gov/signup/), and it is what unlocks the African, Asian
 and Indigenous American collections.
+
+## Privacy
+
+art-mcp collects nothing itself: no accounts, no analytics, no telemetry. It runs on your
+own computer and sends requests straight to each museum's API. A request carries your
+search words or the record you asked for, your IP address, and a `User-Agent` header
+naming art-mcp and its version. An API key goes only to the museum it belongs to.
+
+Each museum handles those requests under its own privacy policy, listed below by `source`
+id. Most of these policies cover the museum's website as a whole; few mention their API
+separately.
+
+### `met`
+
+The Metropolitan Museum of Art: [Privacy Policy](https://www.metmuseum.org/en/policies/privacy-policy)
+
+### `artic`
+
+Art Institute of Chicago: [Terms](https://www.artic.edu/terms), which include the museum's privacy policy.
+
+### `cleveland`
+
+Cleveland Museum of Art: [Privacy Policy](https://www.clevelandart.org/privacy-policy)
+
+### `rijksmuseum`
+
+Rijksmuseum: [Privacy Policy](https://www.rijksmuseum.nl/en/privacy-policy)
+
+### `nationalgallery`
+
+National Gallery, London: [General Privacy Notice](https://www.nationalgallery.org.uk/general-privacy-notice)
+
+### `whitney`
+
+Whitney Museum of American Art: [Privacy Policy](https://whitney.org/privacy-policy)
+
+### `smk`
+
+SMK, National Gallery of Denmark: [smk.dk](https://www.smk.dk/). The privacy and cookie
+policy, in Danish, is linked as "Privatliv og cookies" in the site footer.
+
+### `risd`
+
+RISD Museum: [RISD Privacy Policy](https://policies.risd.edu/operations/risd-privacy-policy/),
+which covers RISD's websites unless a unit's own site says otherwise.
+
+### `getty`
+
+J. Paul Getty Museum: [Privacy Policy](https://www.getty.edu/legal/privacy/)
+
+### `vam`
+
+Victoria and Albert Museum: [Privacy notice](https://www.vam.ac.uk/privacypolicy)
+
+### `japansearch`
+
+Japan Search, run by the National Diet Library: [Privacy Policy](https://jpsearch.go.jp/en/policy/privacy)
+
+### `wellcome`
+
+Wellcome Collection: [Wellcome privacy statement](https://wellcome.org/about-us/our-people/governance/privacy-and-terms/privacy-statement)
+
+### `wellcome-library`
+
+Same as `wellcome`.
+
+### `wikidata`
+
+Wikidata and Wikimedia Commons: [Wikimedia Foundation Privacy Policy](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy)
+
+### `harvard`
+
+Harvard Art Museums: [Privacy Statement](https://harvardartmuseums.org/privacy-statement)
+
+### `smithsonian`
+
+Smithsonian Institution: [Privacy Statement](https://www.si.edu/privacy). Requests go
+through api.data.gov, the US General Services Administration's API gateway, which issues
+the key.
+
+### `tepapa`
+
+Museum of New Zealand Te Papa Tongarewa: [Privacy](https://www.tepapa.govt.nz/privacy)
+
+### `europeana`
+
+Europeana: [Privacy statement](https://www.europeana.eu/rights/privacy-policy)
+
+### `europeana-archives`
+
+Same as `europeana`.
+
+### `parismusees`
+
+Paris Musées: the collections site publishes only
+[legal notices](https://www.parismuseescollections.paris.fr/node/271810) and
+[terms of use](https://www.parismuseescollections.paris.fr/conditions-generales-d-utilisation).
+The Paris Musées public institution's privacy policy is published on its member museums'
+sites, for example the [Palais Galliera's](https://www.palaisgalliera.paris.fr/en/privacy-policy).
 
 ## Reliability
 

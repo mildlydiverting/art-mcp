@@ -19,7 +19,11 @@ const manifest = JSON.parse(read("manifest.json")) as {
   tools: { name: string; description: string }[];
   user_config: Record<string, UserConfigEntry>;
   compatibility: { runtimes: { node: string } };
+  repository: { url: string };
+  privacy_policies: string[];
 };
+const readme = read("README.md");
+
 const pkg = JSON.parse(read("package.json")) as {
   name: string;
   version: string;
@@ -72,5 +76,20 @@ describe("manifest.json", () => {
       used.add(ref);
     }
     assert.deepEqual(Object.keys(manifest.user_config).sort(), [...used].sort());
+  });
+
+  it("points its privacy policy at the README's Privacy section", () => {
+    assert.deepEqual(manifest.privacy_policies, [`${manifest.repository.url}#privacy`]);
+    assert.match(readme, /^## Privacy$/m);
+  });
+
+  it("lists a privacy policy for every source in the README", () => {
+    // Source ids come from the Sources table: | Name | `id` | ... |
+    const ids = [...readme.matchAll(/^\| [^|]+ \| `([a-z0-9-]+)` \|/gm)].map((m) => m[1]);
+    assert.ok(ids.length > 0, "found no sources in the README table");
+    const privacy = readme.slice(readme.indexOf("## Privacy"));
+    const section = privacy.slice(0, privacy.indexOf("\n## ", 1));
+    const headed = [...section.matchAll(/^### `([a-z0-9-]+)`$/gm)].map((m) => m[1]);
+    assert.deepEqual(headed.sort(), ids.sort());
   });
 });

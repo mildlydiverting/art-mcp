@@ -18,6 +18,12 @@ is remote `upstream`.
   release). `test/manifest.test.ts` fails if the manifest's version, tools or
   API keys drift from the code, so update the manifest when any of those
   change.
+- Releases come from this fork (`mildlydiverting/art-mcp`), not upstream:
+  Lucas hasn't responded to PRs. The manifest, package.json and User-Agent
+  point here; Lucas stays credited as a contributor (MIT notice in LICENSE).
+- README `## Privacy` lists each source's privacy policy under a `### \`id\``
+  header; the manifest's `privacy_policies` links to it. A new source needs an
+  entry there, or `test/manifest.test.ts` fails.
 - `test/*.test.ts`: offline unit tests (Node's test runner, local servers). Run
   with `npm test`.
 - `.env.example`: shows which API keys exist.

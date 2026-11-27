@@ -24,13 +24,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/puf3zin/art-mcp.git"
+    "url": "git+https://github.com/mildlydiverting/art-mcp.git"
   },
-  "homepage": "https://github.com/puf3zin/art-mcp#readme",
+  "homepage": "https://github.com/mildlydiverting/art-mcp#readme",
   "bugs": {
-    "url": "https://github.com/puf3zin/art-mcp/issues"
+    "url": "https://github.com/mildlydiverting/art-mcp/issues"
   },
-  "author": "Lucas Gonçalves <lucaspufe@gmail.com>",
+  "author": "Kim Plowright <kim@mildlydiverting.com> (https://mildlydiverting.com)",
   "engines": {
     "node": ">=18"
   },
@@ -56,5 +56,8 @@
     "@types/node": "^22.0.0",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0"
-  }
+  },
+  "contributors": [
+    "Lucas Gonçalves <lucaspufe@gmail.com>"
+  ]
 }
