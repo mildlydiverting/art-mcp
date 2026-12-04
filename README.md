@@ -4,7 +4,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server for searching museum collections and viewing artwork images and metadata — right inside Claude (or any MCP client).
 
-It works out of the box with fourteen sources that need **no API key**, and can pull in six more if you provide free keys (five keys, since the two Europeana sources share one).
+It works out of the box with fifteen sources that need **no API key**, and can pull in six more if you provide free keys (five keys, since the two Europeana sources share one).
 
 ## Sources
 
@@ -21,6 +21,7 @@ It works out of the box with fourteen sources that need **no API key**, and can 
 | J. Paul Getty Museum | `getty` | European painting, drawings, photographs, manuscripts | none |
 | Victoria and Albert Museum | `vam` | Chinese, Japanese, Korean, South & SE Asian, Islamic, African | none |
 | Japan Search | `japansearch` | Japanese art, prints, manuscripts | none |
+| Princeton University Art Museum | `puam` | Encyclopaedic: European and American art, prints and drawings, photographs, Asian art, ancient art | none |
 | Wellcome Collection | `wellcome` | Medicine, health and the body: prints, drawings, photographs, ephemera, manuscripts, film, audio | none |
 | Wellcome Collection, books and archives | `wellcome-library` | Books, journals and archives on medicine and its history. Searched only when named, never by `all` | none |
 | Wikidata / Wikimedia Commons | `wikidata` | Latin America and anywhere without a museum API | none |
@@ -115,6 +116,26 @@ then add a token under *Mon compte* > *Modifier* > *Auth Tokens*.
 - **1,000 requests a day** on the public API. Each search and each `get_artwork` is
   one request; image downloads come from the public website and do not count.
 
+### A note on the Princeton University Art Museum
+
+The [Princeton University Art Museum](https://artmuseum.princeton.edu) publishes a keyless
+[JSON API](https://github.com/Princeton-University-Art-Museum/puam-api-docs) (the docs say
+authentication "may change in future versions").
+
+- **Rights are not in the API.** There is no licence field, so `license` points to the
+  museum's [image use statement](https://artmuseum.princeton.edu/collections/image-use-and-access)
+  rather than naming a licence. Treat nothing as free to reuse without checking that page.
+  `creditLine` carries the museum's credit line and any reproduction credit.
+- **Withheld images stay withheld.** A record the museum marks "no web use", or restricts, gets
+  no image URL, even though the museum's IIIF manifest would serve one. (Object 16508 is
+  "Restricted" and its page says the image is not available for download.) Search results carry a
+  small thumbnail only; `get_artwork` applies that check.
+- Search takes plain keywords. Punctuation that the search box treats
+  as an operator is dropped. `get_artwork` accepts the numeric id or an object number such as
+  `x1954-13`.
+- Images come from the museum's IIIF service at `full/max`, the size its own manifests use. There
+  is no separate original, so no `fullImageUrl`. Page links use the museum's `/art/collections/objects/` form.
+
 ### A note on Wellcome Collection
 
 [Wellcome Collection](https://wellcomecollection.org) is a London museum and library of
@@ -198,7 +219,7 @@ Restart the client, then try: *"Search the Met for Van Gogh and show me an image
 
 ### Adding API keys
 
-All optional — fourteen sources work without any key. The server reads keys from the process
+All optional — fifteen sources work without any key. The server reads keys from the process
 environment, so pass them through your MCP client's `env` block; a bare `.env` file is
 **not** loaded automatically.
 
@@ -280,6 +301,12 @@ Victoria and Albert Museum: [Privacy notice](https://www.vam.ac.uk/privacypolicy
 ### `japansearch`
 
 Japan Search, run by the National Diet Library: [Privacy Policy](https://jpsearch.go.jp/en/policy/privacy)
+
+### `puam`
+
+Princeton University Art Museum: no privacy policy of its own was found for the museum's website
+or API, so [Princeton University's Privacy Notice](https://www.princeton.edu/privacy-notice)
+is the closest, and it applies to University websites "unless a different notice is provided".
 
 ### `wellcome`
 

@@ -28,10 +28,10 @@ is remote `upstream`.
   with `npm test`.
 - `.env.example`: shows which API keys exist.
 
-## Sources (20)
+## Sources (21)
 
 Keyless: `met`, `artic`, `cleveland`, `rijksmuseum`, `nationalgallery`,
-`whitney`, `smk`, `risd`, `getty`, `vam`, `japansearch`, `wellcome`,
+`whitney`, `smk`, `risd`, `getty`, `vam`, `japansearch`, `puam`, `wellcome`,
 `wellcome-library`, `wikidata`.
 Need a key in `.env`: `harvard` (`HARVARD_API_KEY`), `smithsonian`
 (`SMITHSONIAN_API_KEY`), `tepapa` (`TEPAPA_API_KEY`), `europeana` and
@@ -180,6 +180,28 @@ the key-safety fix). Keyless Catalogue API,
   "Culpeper herbal").
 - Also on this branch: `get_artwork_image` captions now carry credit line,
   licence and museum link, for every source (own commit, can be cherry-picked).
+
+## Princeton University Art Museum (2026-12-01)
+
+Branch `add-puam`, cut from `add-mcpb`. `puam`, keyless JSON API at
+`https://data.artmuseum.princeton.edu` (docs: `Princeton-University-Art-Museum/puam-api-docs`).
+Adapter `src/providers/puam.ts`, tests `test/puam.test.ts` (13, local stand-in server).
+
+- Search: `/search?q=&type=artobjects&size=`; hits are tombstones. Detail: `/objects/{id}`.
+  `get_artwork` takes the numeric id or an object number (`x1954-13`, found by phrase search).
+- Query syntax characters are replaced by spaces (the box is Lucene).
+- **No rights field in the API.** `license` points to the museum's image-use page; nothing is
+  called public domain. Search results carry a thumbnail only; detail drops all image URLs when
+  `nowebuse` is "True", `restrictions` is set, or the primary media is restricted.
+- Images: IIIF 3 (level 2) at `media.artmuseum.princeton.edu`. The image id is an inventory number
+  (`INV10309`), so build from `primaryimage`, never the object number. `imageUrl` is `full/max`, as in
+  the museum's manifest at `data.artmuseum.princeton.edu/iiif/objects/{id}` (object 16508: 698 x 843);
+  thumbnail is `full/!200,200`. No `fullImageUrl`. Page links: `/art/collections/objects/{id}`.
+- **Not checked live.** The shell had no network, and the browser pane refused the image host.
+  Run `npm run smoke` and check the `puam` image step (is `full/max` a sensible size for every
+  object, not just 16508?). Also unchecked: how a multi-word query behaves (one test, "monet water
+  lilies", gave 1 hit).
+- No privacy policy of the museum's own was found; README links the University notice.
 
 ## Known source problems
 
