@@ -4,7 +4,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server for searching museum collections and viewing artwork images and metadata — right inside Claude (or any MCP client).
 
-It works out of the box with fifteen sources that need **no API key**, and can pull in six more if you provide free keys (five keys, since the two Europeana sources share one).
+It works out of the box with fifteen sources that need **no API key**, and can pull in seven more if you provide free keys (six keys, since the two Europeana sources share one).
 
 ## Sources
 
@@ -31,6 +31,7 @@ It works out of the box with fifteen sources that need **no API key**, and can p
 | Europeana | `europeana` | European museums, libraries and archives: paintings, prints, drawings, photographs | free ([get one](https://pro.europeana.eu/pages/get-api)) |
 | Europeana, library and archive material | `europeana-archives` | Books, manuscripts, newspapers, audio, video, 3D. Searched only when named, never by `all` | same key as `europeana` |
 | Paris Musées (14 City of Paris museums) | `parismusees` | Paris history, 19th-century French art, fashion, Victor Hugo, Balzac. **French only** | free ([create an account](https://apicollections.parismusees.paris.fr/)) |
+| Museum Data Service | `mds` | Object records from UK museums: local and social history, everyday things, art. Few images | free ([request a Search API key](https://museumdata.uk/using-data/our-apis/)) |
 
 ### Looking beyond Europe and the United States
 
@@ -136,6 +137,18 @@ authentication "may change in future versions").
 - Images come from the museum's IIIF service at `full/max`, the size its own manifests use. There
   is no separate original, so no `fullImageUrl`. Page links use the museum's `/art/collections/objects/` form.
 
+### A note on the Museum Data Service
+
+The [Museum Data Service](https://museumdata.uk) gathers object records from UK museums. It
+needs a free Search API key in `MUSEUMDATASERVICE_API_KEY`.
+
+- **The licence covers the record data, not images.** It varies by museum (CC0, CC BY,
+  CC BY-NC and others) and is reported in `license`. For commercial use, check each record.
+- **Credit both.** `creditLine` names the museum and museumdata.uk, as the
+  [API terms](https://museumdata.uk/using-data/search-api-terms-and-fair-use-guidance/) ask.
+- **Images are patchy.** MDS holds none. Search results carry no thumbnails; `get_artwork`
+  gives an image only when the record links an image file.
+
 ### A note on Wellcome Collection
 
 [Wellcome Collection](https://wellcomecollection.org) is a London museum and library of
@@ -234,7 +247,8 @@ environment, so pass them through your MCP client's `env` block; a bare `.env` f
         "SMITHSONIAN_API_KEY": "your-key-here",
         "TEPAPA_API_KEY": "your-key-here",
         "EUROPEANA_API_KEY": "your-key-here",
-        "PARISMUSEES_API_KEY": "your-key-here"
+        "PARISMUSEES_API_KEY": "your-key-here",
+        "MUSEUMDATASERVICE_API_KEY": "your-key-here"
       }
     }
   }
@@ -349,6 +363,10 @@ Paris Musées: the collections site publishes only
 [terms of use](https://www.parismuseescollections.paris.fr/conditions-generales-d-utilisation).
 The Paris Musées public institution's privacy policy is published on its member museums'
 sites, for example the [Palais Galliera's](https://www.palaisgalliera.paris.fr/en/privacy-policy).
+
+### `mds`
+
+Museum Data Service: [Privacy notice](https://museumdata.uk/privacy/)
 
 ## Reliability
 

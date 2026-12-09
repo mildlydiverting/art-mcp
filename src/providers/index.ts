@@ -5,6 +5,7 @@ import { europeanaArchivesProvider, europeanaProvider } from "./europeana.js";
 import { gettyProvider } from "./getty.js";
 import { harvardProvider } from "./harvard.js";
 import { japanSearchProvider } from "./japansearch.js";
+import { mdsProvider } from "./mds.js";
 import { metProvider } from "./met.js";
 import { nationalGalleryProvider } from "./nationalgallery.js";
 import { parisMuseesProvider } from "./parismusees.js";
@@ -39,6 +40,7 @@ export const providers: Provider[] = [
   europeanaArchivesProvider,
   parisMuseesProvider,
   puamProvider,
+  mdsProvider,
   wellcomeProvider,
   wellcomeLibraryProvider,
   wikidataProvider,

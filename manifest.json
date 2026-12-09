@@ -4,7 +4,7 @@
   "display_name": "Art MCP",
   "version": "0.2.1",
   "description": "Search museum collections and view artwork images, metadata, licences and credit lines.",
-  "long_description": "Search twenty-one museum and archive sources at once and view their images in the conversation. Fifteen need no API key: the Met, the Art Institute of Chicago, Cleveland, the Rijksmuseum, the National Gallery (London), the Whitney, SMK, RISD (metadata only), the Getty, the V&A, Japan Search, the Princeton University Art Museum, Wellcome Collection (images, and books and archives) and Wikidata / Wikimedia Commons. Free keys unlock six more: Harvard Art Museums, Smithsonian Open Access, Te Papa, Europeana (images, and library and archive material) and Paris Musées. Every result carries the museum's own licence wording and credit line where it publishes them, so you can check reuse before relying on a work. Search matches keywords against catalogue metadata: artist names, titles, cultures and periods work best. Kim Plowright's fork of art-mcp by Lucas Gonçalves.",
+  "long_description": "Search twenty-two museum and archive sources at once and view their images in the conversation. Fifteen need no API key: the Met, the Art Institute of Chicago, Cleveland, the Rijksmuseum, the National Gallery (London), the Whitney, SMK, RISD (metadata only), the Getty, the V&A, Japan Search, the Princeton University Art Museum, Wellcome Collection (images, and books and archives) and Wikidata / Wikimedia Commons. Free keys unlock seven more: Harvard Art Museums, Smithsonian Open Access, Te Papa, Europeana (images, and library and archive material), Paris Musées and the UK Museum Data Service. Every result carries the museum's own licence wording and credit line where it publishes them, so you can check reuse before relying on a work. Search matches keywords against catalogue metadata: artist names, titles, cultures and periods work best. Kim Plowright's fork of art-mcp by Lucas Gonçalves.",
   "author": {
     "name": "Kim Plowright",
     "email": "kim@mildlydiverting.com",
@@ -40,7 +40,8 @@
         "SMITHSONIAN_API_KEY": "${user_config.smithsonian_api_key}",
         "TEPAPA_API_KEY": "${user_config.tepapa_api_key}",
         "EUROPEANA_API_KEY": "${user_config.europeana_api_key}",
-        "PARISMUSEES_API_KEY": "${user_config.parismusees_api_key}"
+        "PARISMUSEES_API_KEY": "${user_config.parismusees_api_key}",
+        "MUSEUMDATASERVICE_API_KEY": "${user_config.museumdataservice_api_key}"
       }
     }
   },
@@ -95,6 +96,13 @@
       "type": "string",
       "title": "Paris Musées API token",
       "description": "Optional. Free token from https://apicollections.parismusees.paris.fr/ (\"Mon compte\" > \"Modifier\" > \"Auth Tokens\") unlocks the 14 City of Paris museums. Records are in French. Without it, that source is skipped.",
+      "sensitive": true,
+      "required": false
+    },
+    "museumdataservice_api_key": {
+      "type": "string",
+      "title": "Museum Data Service Search API key",
+      "description": "Optional. Free key, requested at https://museumdata.uk/using-data/our-apis/, unlocks object records from UK museums. Without it, that source is skipped.",
       "sensitive": true,
       "required": false
     }

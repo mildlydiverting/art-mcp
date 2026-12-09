@@ -1,6 +1,6 @@
 # Handover
 
-Last updated: 2026-11-26
+Last updated: 2026-12-08
 
 ## What this is
 
@@ -28,7 +28,7 @@ is remote `upstream`.
   with `npm test`.
 - `.env.example`: shows which API keys exist.
 
-## Sources (21)
+## Sources (22)
 
 Keyless: `met`, `artic`, `cleveland`, `rijksmuseum`, `nationalgallery`,
 `whitney`, `smk`, `risd`, `getty`, `vam`, `japansearch`, `puam`, `wellcome`,
@@ -36,7 +36,7 @@ Keyless: `met`, `artic`, `cleveland`, `rijksmuseum`, `nationalgallery`,
 Need a key in `.env`: `harvard` (`HARVARD_API_KEY`), `smithsonian`
 (`SMITHSONIAN_API_KEY`), `tepapa` (`TEPAPA_API_KEY`), `europeana` and
 `europeana-archives` (both `EUROPEANA_API_KEY`), `parismusees`
-(`PARISMUSEES_API_KEY`). A source with no key is
+(`PARISMUSEES_API_KEY`), `mds` (`MUSEUMDATASERVICE_API_KEY`). A source with no key is
 skipped, not an error.
 
 `europeana-archives` and `wellcome-library` (library and archive material) are
@@ -203,6 +203,25 @@ Adapter `src/providers/puam.ts`, tests `test/puam.test.ts` (13, local stand-in s
   lilies", gave 1 hit).
 - No privacy policy of the museum's own was found; README links the University notice.
 
+## Museum Data Service (2026-12-08)
+
+Branch `add-mds`, cut from `add-puam`. `mds`, key `MUSEUMDATASERVICE_API_KEY` (Keychain,
+the Search API key), sent as a Bearer header. Adapter `src/providers/mds.ts`, tests
+`test/mds.test.ts`. Included in `all`.
+
+- `/search?q=&size=` returns summaries with no image links, so search has no thumbnails.
+  `/get?pid=` returns Spectrum units. No `data` key when nothing matches.
+- `data_use_licence` covers the record data only. Terms ask for credit to museum and MDS:
+  https://museumdata.uk/using-data/search-api-terms-and-fair-use-guidance/
+- `current_reproduction_location` may be an image file or a web page. Only image file
+  extensions are used; V&A IIIF thumbnails are requested larger.
+- Probe script and saved responses: dev notes `art-mcp-notes/clippings/mds/`. Only two
+  full records were sampled (V&A, Clifton Suspension Bridge Museum).
+- Offline tests passed compiled with tsc under `node --test` (50 of 50). Not yet run with
+  `npm test` on the Mac.
+- Checked live 2026-12-08 with `npm run smoke`: search, detail and image pass. 21 passed;
+  `smk` search failed once with "fetch failed" (untouched by this branch).
+
 ## Known source problems
 
 - **Cloudflare bot challenges (403 with `cf-mitigated: challenge`)** block:
@@ -225,12 +244,6 @@ Adapter `src/providers/puam.ts`, tests `test/puam.test.ts` (13, local stand-in s
   and accession numbers, checked identical to a saved baseline. Beware: its
   `getPrimaryName`/`getPrimaryNames` return the text "Unknown (<id>)" when nothing
   matches; use `getValuesByClassification` where a miss must be empty.
-- **UK Museum Data Service**: skipped for now. The token in Keychain
-  (`MUSEUMDATASERVICE_API_KEY`) is rejected by the Search API (401 invalid
-  token); it is probably the Extract token, not a Search API one (that comes
-  from the "Request a Search API key" form). Spec at
-  `https://api.museumdata.uk/api/spec`: `GET /api/v2/search` (`q`, `field`,
-  `filter`, `aggs`, `size`, `from`), `/api/v2/get?pid=`, Bearer auth.
 - Harvard image fetches occasionally time out at 30s; search and detail are fine.
 
 ## Saved test data (plan, agreed 2026-11-22)
@@ -277,7 +290,7 @@ the rest one commit per provider. Build on its own branch from `main`.
 
 1. PR the providers upstream if wanted (upstream has not acted on PRs #2-#4;
    the Art Institute fix is its own PR from `fix/artic-user-agent`).
-2. Museum Data Service: Kim has a Search API token now (2026-11-26). Next after Wellcome.
+2. Museum Data Service: built on `add-mds` and checked live; commit to do.
 3. Yale Center for British Art via LUX, after MDS.
 4. Decide the facets plan (shape, date policy, when to start).
 5. Build the saved test data (see "Saved test data" above).
@@ -285,8 +298,12 @@ the rest one commit per provider. Build on its own branch from `main`.
 ## Running locally
 
 - Keys live in the macOS Keychain. Run with them via
-  `~/bin/mcp-keychain.sh HARVARD_API_KEY SMITHSONIAN_API_KEY TEPAPA_API_KEY EUROPEANA_API_KEY PARISMUSEES_API_KEY -- npm run smoke`
+  `~/bin/mcp-keychain.sh HARVARD_API_KEY SMITHSONIAN_API_KEY TEPAPA_API_KEY EUROPEANA_API_KEY PARISMUSEES_API_KEY MUSEUMDATASERVICE_API_KEY -- npm run smoke`
 - Claude Desktop runs `dist/index.js`: `npm run build`, then Cmd+Q and reopen.
+- **Always run the smoke test through the wrapper.** A bare `npm run smoke` has no keys, so
+  `harvard`, `smithsonian`, `tepapa`, `europeana` (both) and `parismusees` show ⏭️ skipped
+  ("API key not configured"), which looks like failure but isn't. With the wrapper all sources
+  pass (checked 2026-12-06, including `puam`). Click **Always Allow** at the first Keychain prompt.
 - Never print API responses unfiltered; some include the key in `next` links.
 
 ## Gotchas

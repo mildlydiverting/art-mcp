@@ -35,6 +35,7 @@ const QUERIES: Record<Source, string> = {
   // French-language catalogue.
   parismusees: "Monet",
   puam: "Degas",
+  mds: "Wedgwood jasperware teapot",
   wellcome: "Gillray",
   "wellcome-library": "Culpeper herbal",
   wikidata: "Tarsila do Amaral",
@@ -49,6 +50,9 @@ const KNOWN_BROKEN: Partial<Record<Source, { step: Step; reason: string }>> = {}
 
 /** Sources that publish no image URLs by design, so there is no image step to run. */
 const METADATA_ONLY: ReadonlySet<Source> = new Set<Source>(["risd"]);
+
+/** Sources whose search results carry no image URLs: try the detail record's. */
+const IMAGE_FROM_DETAIL: ReadonlySet<Source> = new Set<Source>(["mds"]);
 
 type Step = "search" | "detail" | "image";
 type Status = "pass" | "fail" | "skip" | "known-broken";
@@ -166,8 +170,10 @@ async function checkProvider(provider: Provider): Promise<SourceResult> {
   }
 
   // --- detail ---
+  let detailImage: string | undefined;
   try {
     const [detail, ms] = await attempt(() => provider.getArtwork(results[0].id));
+    detailImage = detail.thumbnailUrl || detail.imageUrl;
     if (!detail.title) {
       record("detail", "fail", ms, `id ${results[0].id} returned no title`);
     } else {
@@ -180,9 +186,14 @@ async function checkProvider(provider: Provider): Promise<SourceResult> {
   // --- image ---
   // Not every record is illustrated, so take the first hit that offers a URL
   // rather than assuming the top result does.
-  const withImage = results.find((a) => a.thumbnailUrl || a.imageUrl);
+  const fromDetail = IMAGE_FROM_DETAIL.has(source);
+  const withImage = fromDetail
+    ? detailImage && { thumbnailUrl: detailImage, imageUrl: detailImage }
+    : results.find((a) => a.thumbnailUrl || a.imageUrl);
   if (METADATA_ONLY.has(source)) {
     record("image", "skip", 0, "metadata-only source: no image URLs");
+  } else if (!withImage && fromDetail) {
+    record("image", "skip", 0, "first record links no image file");
   } else if (!withImage) {
     record("image", "fail", 0, `no result out of ${results.length} had an image URL`);
   } else {

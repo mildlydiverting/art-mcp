@@ -18,6 +18,7 @@ export const SOURCES = [
   "europeana-archives",
   "parismusees",
   "puam",
+  "mds",
   "wellcome",
   "wellcome-library",
   "wikidata",
