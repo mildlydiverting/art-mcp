@@ -10,6 +10,7 @@
     "dist",
     "!dist/scripts",
     "README.md",
+    "RIGHTS.md",
     "LICENSE"
   ],
   "scripts": {

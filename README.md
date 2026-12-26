@@ -266,6 +266,12 @@ environment, so pass them through your MCP client's `env` block; a bare `.env` f
 [api.data.gov](https://api.data.gov/signup/), and it is what unlocks the African, Asian
 and Indigenous American collections.
 
+## Rights and terms
+
+Every source has its own rules about reuse. [RIGHTS.md](RIGHTS.md) lists each one: what its
+terms say, a link to the official page, what art-mcp reads from the record, and when it was
+last checked.
+
 ## Privacy
 
 art-mcp collects nothing itself: no accounts, no analytics, no telemetry. It runs on your

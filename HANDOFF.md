@@ -27,6 +27,9 @@ is remote `upstream`.
 - README `## Privacy` lists each source's privacy policy under a `### \`id\``
   header; the manifest's `privacy_policies` links to it. A new source needs an
   entry there, or `test/manifest.test.ts` fails.
+- `RIGHTS.md` is the public record of each source's terms and rights. A new source
+  needs a row, or `test/rights.test.ts` fails. The dev notes show the same file through
+  a symlink (`art-mcp-notes/RIGHTS-art-mcp.md`), so there is one copy to edit.
 - `test/*.test.ts`: offline unit tests (Node's test runner, local servers). Run
   with `npm test`.
 - `.env.example`: shows which API keys exist.

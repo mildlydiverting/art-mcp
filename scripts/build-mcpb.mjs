@@ -36,7 +36,7 @@ cpSync(join(root, "dist"), join(staging, "dist"), {
   filter: (src) =>
     !src.includes(join("dist", "scripts")) && !/\.(map|d\.ts)$/.test(src),
 });
-for (const file of ["manifest.json", "README.md", "LICENSE"]) {
+for (const file of ["manifest.json", "README.md", "RIGHTS.md", "LICENSE"]) {
   cpSync(join(root, file), join(staging, file));
 }
 
