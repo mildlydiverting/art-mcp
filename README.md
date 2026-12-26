@@ -190,28 +190,35 @@ to be the slowest source in an all-museum search.
 
 ## Connect to Claude
 
-No install step — `npx` fetches the package on demand.
+This fork isn't on npm: the `art-mcp` package there is the original project. Build it from
+source first (you need Node 18 or later):
+
+```bash
+git clone https://github.com/mildlydiverting/art-mcp.git
+cd art-mcp
+npm install
+npm run build
+```
 
 ### Claude Code
 
+From the `art-mcp` folder:
+
 ```bash
-claude mcp add art-mcp -- npx -y art-mcp
+claude mcp add art-mcp -- node "$PWD/dist/index.js"
 ```
 
 ### Claude Desktop: one-click bundle
 
-Double-click `art-mcp.mcpb` to install it in Claude Desktop. It asks for the optional API
-keys during setup, and you can change them later in Settings > Extensions. The bundle
-includes everything it needs, so there's no `npx` step.
-
-To build the bundle yourself:
+Build the bundle from the `art-mcp` folder:
 
 ```bash
-npm install
 npm run build:mcpb
 ```
 
-This runs the tests, then writes `art-mcp.mcpb` to the project folder.
+This runs the tests, then writes `art-mcp.mcpb` to the project folder. Double-click it to
+install it in Claude Desktop. It asks for the optional API keys during setup, and you can
+change them later in Settings > Extensions.
 
 ### Claude Desktop: config file
 
@@ -221,8 +228,8 @@ Add to `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claud
 {
   "mcpServers": {
     "art-mcp": {
-      "command": "npx",
-      "args": ["-y", "art-mcp"]
+      "command": "node",
+      "args": ["/absolute/path/to/art-mcp/dist/index.js"]
     }
   }
 }
@@ -240,8 +247,8 @@ environment, so pass them through your MCP client's `env` block; a bare `.env` f
 {
   "mcpServers": {
     "art-mcp": {
-      "command": "npx",
-      "args": ["-y", "art-mcp"],
+      "command": "node",
+      "args": ["/absolute/path/to/art-mcp/dist/index.js"],
       "env": {
         "HARVARD_API_KEY": "your-key-here",
         "SMITHSONIAN_API_KEY": "your-key-here",

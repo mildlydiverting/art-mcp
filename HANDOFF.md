@@ -1,6 +1,9 @@
 # Handover
 
-Last updated: 2026-12-08
+Last updated: 2026-12-26
+
+**2026-12-26:** the whole branch chain up to `add-mds` is now merged into `main`. Start new
+work from `main`. What to build next: `PLAN-art-mcp-development.md` in the dev notes.
 
 ## What this is
 
@@ -290,7 +293,7 @@ the rest one commit per provider. Build on its own branch from `main`.
 
 1. PR the providers upstream if wanted (upstream has not acted on PRs #2-#4;
    the Art Institute fix is its own PR from `fix/artic-user-agent`).
-2. Museum Data Service: built on `add-mds` and checked live; commit to do.
+2. Museum Data Service: done, merged into `main` 2026-12-26.
 3. Yale Center for British Art via LUX, after MDS.
 4. Decide the facets plan (shape, date policy, when to start).
 5. Build the saved test data (see "Saved test data" above).
