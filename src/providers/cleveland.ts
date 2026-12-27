@@ -7,12 +7,18 @@ interface ClevelandImage {
   url: string;
 }
 
+interface ClevelandCreator {
+  description: string;
+  /** "studio of", "follower of", "after"; or "and" before a second creator. */
+  qualifier?: string | null;
+}
+
 interface ClevelandArtwork {
   id: number;
   accession_number: string;
   title: string;
   creation_date: string;
-  creators?: { description: string }[];
+  creators?: ClevelandCreator[];
   images?: {
     web?: ClevelandImage;
     print?: ClevelandImage;
@@ -36,13 +42,22 @@ interface ClevelandDetailResponse {
   data: ClevelandArtwork;
 }
 
+/** The first creator, plus any the museum joins on with "and" ("... and Studio"). */
+function artistOf(creators: ClevelandCreator[] = []): string | undefined {
+  return (
+    creators
+      .filter((c, i) => c.description && (i === 0 || c.qualifier === "and"))
+      .map((c) => (c.qualifier ? `${c.qualifier} ${c.description}` : c.description))
+      .join(" ") || undefined
+  );
+}
+
 function toCompact(a: ClevelandArtwork): Artwork {
-  const artist = a.creators?.[0]?.description;
   return {
     source: "cleveland",
     id: String(a.id),
     title: a.title || "Untitled",
-    artist: artist || undefined,
+    artist: artistOf(a.creators),
     date: a.creation_date || undefined,
     imageUrl: a.images?.web?.url ?? a.images?.print?.url ?? a.images?.full?.url,
     thumbnailUrl: a.images?.web?.url,
