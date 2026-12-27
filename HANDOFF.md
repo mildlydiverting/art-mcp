@@ -240,15 +240,15 @@ the Search API key), sent as a Bearer header. Adapter `src/providers/mds.ts`, te
 - **RISD Museum** (`risd`, built): the search endpoint works, but real responses
   carry no image URLs despite the docs listing `images`. Metadata-only, and the
   smoke test skips its image step.
-- **Getty Museum** (`getty`, built): the documented API can only search through
-  SPARQL, which is unreliable: 401 for everyone from 2026-10-12, back in November,
-  erratic on 2026-12-27 (tiny queries 0.5s to 55s+, ours timed out). So search uses the JSON service behind
-  Getty's own collection page (`www.getty.edu/art/collection/api/search`, under
-  1s). It is **undocumented** and may change without notice. SPARQL is the fallback
-  (10s limit on each request); if both fail the error says so. The fallback has not been
-  seen working live, as our queries timed out. In SPARQL, matching makers across all works
-  takes 25s+, so find the person first. A full record is about 440KB and is
-  fetched only for detail.
+- **Getty Museum** (`getty`, built): the API cannot list or search, so search is
+  SPARQL (title and maker, then one summary query, 3-4s). Matching makers across
+  all works in one query takes 25s+, so find the person first. A full record is
+  about 440KB and is fetched only for detail. Words must all match in a title or
+  in a maker name, so "van gogh irises" finds nothing.
+  The endpoint has bad spells (401 for everyone from 2026-10-12; timeouts on
+  2026-12-27, then recovered). Each query gets 15s, then a "try again later" error.
+  Getty's website has a faster search, but it is undocumented: decided 2026-12-27
+  not to use it.
   Images need `^843,`: Getty refuses to enlarge a small original without the `^`.
 - **Linked Art:** `@thegetty/linkedart.js` is a dependency (no bundled types, so
   `src/linkedart.d.ts` declares the helpers used). Rijksmuseum uses it for titles
