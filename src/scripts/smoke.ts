@@ -47,7 +47,10 @@ const QUERIES: Record<Source, string> = {
  * fail the run — an alert that is always on teaches everyone to ignore
  * it. They are still worth running: if one starts passing, we want to know.
  */
-const KNOWN_BROKEN: Partial<Record<Source, { step: Step; reason: string }>> = {};
+const KNOWN_BROKEN: Partial<Record<Source, { step: Step; reason: string }>> = process.env
+  .GITHUB_ACTIONS
+  ? { harvard: { step: "image", reason: "refuses GitHub's servers; fine from a home connection" } }
+  : {};
 
 /** Sources that publish no image URLs by design, so there is no image step to run. */
 const METADATA_ONLY: ReadonlySet<Source> = new Set<Source>(["risd"]);
@@ -128,6 +131,21 @@ function describe(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
+/** How many different hosts to try. Aggregators link images on many museums' servers. */
+const IMAGE_HOSTS = 3;
+
+/** The first image URL from each of the first few hosts in the results. */
+function imageUrls(works: { thumbnailUrl?: string; imageUrl?: string }[]): string[] {
+  const byHost = new Map<string, string>();
+  for (const work of works) {
+    const url = work.thumbnailUrl || work.imageUrl;
+    if (!url) continue;
+    const host = new URL(url).host;
+    if (!byHost.has(host)) byHost.set(host, url);
+  }
+  return [...byHost.values()].slice(0, IMAGE_HOSTS);
+}
+
 /** Run search -> detail -> image for one provider, collecting per-step results. */
 async function checkProvider(provider: Provider): Promise<SourceResult> {
   const source = provider.id;
@@ -198,20 +216,30 @@ async function checkProvider(provider: Provider): Promise<SourceResult> {
   } else if (!withImage) {
     record("image", "fail", 0, `no result out of ${results.length} had an image URL`);
   } else {
-    const url = (withImage.thumbnailUrl || withImage.imageUrl) as string;
-    try {
-      const [image, ms] = await attempt(() => fetchImage(url));
-      const bytes = Buffer.from(image.base64, "base64").length;
-      // A challenge page or error placeholder still parses as a body, so
-      // require enough bytes to plausibly be an actual image.
-      if (bytes < 1024) {
-        record("image", "fail", ms, `${url} returned only ${bytes} bytes`);
-      } else {
-        record("image", "pass", ms, `${(bytes / 1024).toFixed(0)}KB ${image.mimeType}`);
+    // One contributor's server being down does not mean the source is broken.
+    const failures: string[] = [];
+    let ms = 0;
+    let passed: string | undefined;
+    for (const url of imageUrls(fromDetail ? [withImage] : results)) {
+      try {
+        const [image, took] = await attempt(() => fetchImage(url));
+        ms = took;
+        const bytes = Buffer.from(image.base64, "base64").length;
+        // A challenge page or error placeholder still parses as a body, so
+        // require enough bytes to plausibly be an actual image.
+        if (bytes >= 1024) {
+          passed = `${(bytes / 1024).toFixed(0)}KB ${image.mimeType}`;
+          break;
+        }
+        failures.push(`${url} returned only ${bytes} bytes`);
+      } catch (err) {
+        ms = elapsed(err);
+        failures.push(`${url}: ${describe(err)}`);
       }
-    } catch (err) {
-      record("image", "fail", elapsed(err), `${url}: ${describe(err)}`);
     }
+    const failed = failures.join("; ");
+    if (passed) record("image", "pass", ms, failed ? `${passed} (after ${failed})` : passed);
+    else record("image", "fail", ms, failed);
   }
 
   const status: Status = steps.some((s) => s.status === "fail") ? "fail" : "pass";
