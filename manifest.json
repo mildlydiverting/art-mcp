@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "art-mcp",
   "display_name": "Art MCP",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Search museum collections and view artwork images, metadata, licences and credit lines.",
   "long_description": "Search twenty-two museum and archive sources at once and view their images in the conversation. Fifteen need no API key: the Met, the Art Institute of Chicago, Cleveland, the Rijksmuseum, the National Gallery (London), the Whitney, SMK, RISD (metadata only), the Getty, the V&A, Japan Search, the Princeton University Art Museum, Wellcome Collection (images, and books and archives) and Wikidata / Wikimedia Commons. Free keys unlock seven more: Harvard Art Museums, Smithsonian Open Access, Te Papa, Europeana (images, and library and archive material), Paris Musées and the UK Museum Data Service. Every result carries the museum's own licence wording and credit line where it publishes them, so you can check reuse before relying on a work. Search matches keywords against catalogue metadata: artist names, titles, cultures and periods work best. Kim Plowright's fork of art-mcp by Lucas Gonçalves.",
   "author": {
