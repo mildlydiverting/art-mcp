@@ -313,12 +313,22 @@ the rest one commit per provider. Build on its own branch from `main`.
 
 ## Next
 
-1. PR the providers upstream if wanted (upstream has not acted on PRs #2-#4;
-   the Art Institute fix is its own PR from `fix/artic-user-agent`).
-2. Museum Data Service: done, merged into `main` 2026-12-26.
-3. Yale Center for British Art via LUX, after MDS.
-4. Decide the facets plan (shape, date policy, when to start).
-5. Build the saved test data (see "Saved test data" above).
+The plan, with a checklist, is in Kim's vault: `art-mcp-notes/PLAN-art-mcp-development.md`.
+As of 2026-12-27 (version 0.3.3), in order:
+
+1. **Each museum's preferred credit wording.** Look up what each source asks for, link it
+   in `RIGHTS.md`, and set `imageCredit` or `creditLine` in the provider. Getty is done.
+   Use only official pages. Where a museum gives none, leave ours as it is.
+2. **Harvard, APA and Chicago citations**, through Citation.js 0.9 and the official `.csl`
+   files in `~/Development/md-books-mcp/csl` (ask Kim for folder access). Feed them the
+   CSL-JSON that `toCsl()` already makes. `npm install` must be run by Kim.
+3. **Saved museum responses as test data**, one source at a time, starting with SMK.
+4. **Yale Center for British Art**, then the rest of the source list in the plan.
+
+How Kim likes to work: a branch per change, tests, then she tries the bundle in Claude
+Desktop before it is merged. She pushes. Raise the version for every build she will install,
+and delete branches once merged. Keep `fix/artic-user-agent`, `fix/met-search-v1.1` and the
+two `pr/` branches: they are for Lucas's repo.
 
 ## Running locally
 
