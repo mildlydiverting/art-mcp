@@ -10,14 +10,23 @@ import {
   normalizeFieldToArray,
   type LinkedArtNode,
 } from "@thegetty/linkedart.js";
-import { FULL_WIDTH, THUMB_WIDTH, iiifAtWidth } from "../lib/iiif.js";
+import { FULL_WIDTH, THUMB_WIDTH } from "../lib/iiif.js";
 import { getJson } from "../lib/http.js";
 import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 
-// J. Paul Getty Museum collection. Open, no key. The data is Linked Art, but the
-// API cannot list or search records, so search goes through the SPARQL
-// endpoint and a record is fetched only when its detail is wanted (a record
-// runs to hundreds of kilobytes).
+// J. Paul Getty Museum collection. Open, no key. Records are Linked Art, one
+// request each, and are fetched only when their detail is wanted (a record runs
+// to hundreds of kilobytes).
+//
+// The documented API cannot search by keyword except through SPARQL, and that
+// endpoint is unreliable: it answered 401 to everyone from 2026-10-12, worked
+// again in November, and on 2026-12-27 hung on even `ASK { ?s ?p ?o }`. So
+// search uses the JSON service behind Getty's own collection search page. It is
+// undocumented and could change without notice, which is why SPARQL stays as
+// the fallback.
+const COLLECTION_SITE = "https://www.getty.edu/art/collection";
+const SITE_SEARCH = `${COLLECTION_SITE}/api/search`;
+const IMAGE_BASE = "https://media.getty.edu/iiif/image";
 const SPARQL = "https://data.getty.edu/museum/collection/sparql";
 const OBJECT_BASE = "https://data.getty.edu/museum/collection/object";
 
@@ -32,6 +41,9 @@ const PRODUCER_DESCRIPTION =
 
 /** Slower than the museum APIs, and a record is large. */
 const TIMEOUT_MS = 30_000;
+
+/** Searching may take two services in turn, so neither may keep the user waiting long. */
+const SEARCH_TIMEOUT_MS = 10_000;
 
 /** Longest description to return. */
 const DESCRIPTION_LIMIT = 2_000;
@@ -51,7 +63,7 @@ interface SparqlResponse {
 async function select(query: string): Promise<Record<string, string>[]> {
   const url = `${SPARQL}?${new URLSearchParams({ query: `${PREFIXES}\n${query}` })}`;
   const res = await getJson<SparqlResponse>(url, {
-    timeoutMs: TIMEOUT_MS,
+    timeoutMs: SEARCH_TIMEOUT_MS,
     headers: { Accept: "application/sparql-results+json" },
   });
   return (res.results?.bindings ?? []).map((row) =>
@@ -101,14 +113,16 @@ function plainText(text: string | undefined): string | undefined {
 }
 
 /** Image URL from the record, bounded to a width a model can take in. */
+/**
+ * Bounded image URLs. Getty refuses a width above the original's unless it is
+ * marked `^` (IIIF Image API 3), and some originals are only 550px wide.
+ */
 function imagesOf(url: string | undefined): {
   imageUrl?: string;
   thumbnailUrl?: string;
 } {
-  return {
-    imageUrl: iiifAtWidth(url, FULL_WIDTH),
-    thumbnailUrl: iiifAtWidth(url, THUMB_WIDTH),
-  };
+  const at = (width: number) => url?.replace(/\/full\/(max|full)\//, `/full/^${width},/`);
+  return { imageUrl: at(FULL_WIDTH), thumbnailUrl: at(THUMB_WIDTH) };
 }
 
 interface Row {
@@ -222,6 +236,63 @@ function toDetail(record: LinkedArtNode, id: string): ArtworkDetail {
   };
 }
 
+// --- Website search ----------------------------------------------------------
+
+/** One hit from the collection site's search (only the parts we read). */
+interface SiteHit {
+  /** "object/<uuid>", the same UUID the record API uses. */
+  id?: string;
+  primary_name?: string;
+  /** `description` keeps the attribution: "Attributed to Roger Fenton (English, 1819 - 1869)". */
+  producers?: { description?: string; primary_name?: string }[];
+  date_created?: string;
+  accession_number?: string;
+  /** "/object/103JNH", the page's path on the collection site. */
+  slug_with_path?: string;
+  manifest?: { thumbUuid?: string };
+}
+
+async function siteSearch(query: string, size: number): Promise<SiteHit[]> {
+  const params = new URLSearchParams({ from: "0", size: String(size), q: query });
+  const res = await getJson<{ data?: SiteHit[] }>(`${SITE_SEARCH}?${params}`, {
+    timeoutMs: SEARCH_TIMEOUT_MS,
+  });
+  // Undocumented, so a changed shape must fail loudly, not read as "no results".
+  if (!Array.isArray(res.data)) throw new Error("Unexpected response from Getty's website search");
+  return res.data.filter((hit) => UUID.test(uuidOf(hit.id ?? "")));
+}
+
+function hitToArtwork(hit: SiteHit): Artwork {
+  const thumb = hit.manifest?.thumbUuid;
+  return {
+    source: "getty",
+    id: uuidOf(hit.id ?? ""),
+    title: plainText(hit.primary_name) ?? "Untitled",
+    artist: makersOf(hit.producers?.map((p) => p.description ?? p.primary_name ?? "").join("; ")),
+    date: hit.date_created || undefined,
+    ...imagesOf(thumb && `${IMAGE_BASE}/${thumb}/full/max/0/default.jpg`),
+    museumUrl: hit.slug_with_path ? `${COLLECTION_SITE}${hit.slug_with_path}` : undefined,
+  };
+}
+
+const messageOf = (err: unknown) => (err instanceof Error ? err.message : String(err));
+
+/** Try the website search, then SPARQL; if neither answers, say so usefully. */
+async function withFallback<T>(first: () => Promise<T>, second: () => Promise<T>): Promise<T> {
+  try {
+    return await first();
+  } catch (siteError) {
+    try {
+      return await second();
+    } catch (sparqlError) {
+      throw new Error(
+        "Getty search is unavailable at the moment; try again later. A known work can still be " +
+          `opened by its id. (Website search: ${messageOf(siteError)}. SPARQL: ${messageOf(sparqlError)}.)`,
+      );
+    }
+  }
+}
+
 // --- Provider ----------------------------------------------------------------
 
 /** Title, makers, date and image for a set of records, in one query. */
@@ -241,6 +312,73 @@ async function summaries(ids: string[]): Promise<Row[]> {
     } GROUP BY ?o`)) as unknown as Row[];
 }
 
+async function sparqlSearch(query: string, limit: number): Promise<Artwork[]> {
+  const words = everyWord("?l", query);
+  if (!words) return [];
+
+  // Works whose title matches, and works by people whose name matches. The
+  // second takes two steps because scanning every work's maker is far slower
+  // than finding the person first.
+  const [byTitle, people] = await Promise.all([
+    select(`SELECT DISTINCT ?o WHERE { ?o a crm:E22_Human-Made_Object ; rdfs:label ?l .
+      FILTER(${words}) } LIMIT ${limit}`),
+    select(`SELECT DISTINCT ?p WHERE { ?p a crm:E21_Person ; rdfs:label ?l .
+      FILTER(${words}) } LIMIT ${MAX_PEOPLE}`),
+  ]);
+
+  let byMaker: Record<string, string>[] = [];
+  if (people.length) {
+    const list = people.map((p) => `<${p.p}>`).join(" ");
+    byMaker = await select(`SELECT DISTINCT ?o WHERE { VALUES ?p { ${list} }
+      ?prod crm:P14_carried_out_by ?p . ?o crm:P108i_was_produced_by ?prod } LIMIT ${limit}`);
+  }
+
+  // Alternate the two lists so neither crowds out the other.
+  const ids: string[] = [];
+  const seen = new Set<string>();
+  for (
+    let i = 0;
+    ids.length < limit && i < Math.max(byTitle.length, byMaker.length);
+    i++
+  ) {
+    for (const list of [byMaker, byTitle]) {
+      const uri = list[i]?.o;
+      if (uri && !seen.has(uri) && ids.length < limit) {
+        seen.add(uri);
+        ids.push(uuidOf(uri));
+      }
+    }
+  }
+
+  const rows = await summaries(ids);
+  const order = new Map(ids.map((id, i) => [id, i]));
+  return rows
+    .sort(
+      (a, b) => (order.get(uuidOf(a.o)) ?? 0) - (order.get(uuidOf(b.o)) ?? 0),
+    )
+    .map(rowToArtwork);
+}
+
+/** UUID of the object with this accession number, e.g. "90.PA.20". */
+async function uuidByAccession(accession: string): Promise<string | undefined> {
+  const wanted = accession.toLowerCase();
+  return withFallback(
+    async () => {
+      // The search is loose, so accept only an exact accession number.
+      const hits = await siteSearch(accession, 10);
+      const hit = hits.find((h) => h.accession_number?.toLowerCase() === wanted);
+      return hit && uuidOf(hit.id ?? "");
+    },
+    async () => {
+      // Getty puts the accession number at the end of the label.
+      const rows =
+        await select(`SELECT ?o WHERE { ?o a crm:E22_Human-Made_Object ; rdfs:label ?l .
+        FILTER(STRENDS(LCASE(STR(?l)), ${literal(`(${wanted})`)})) } LIMIT 1`);
+      return rows[0] && uuidOf(rows[0].o);
+    },
+  );
+}
+
 export const gettyProvider: Provider = {
   id: "getty",
   name: "J. Paul Getty Museum",
@@ -250,61 +388,18 @@ export const gettyProvider: Provider = {
   },
 
   async search(query, limit) {
-    const words = everyWord("?l", query);
-    if (!words) return [];
-
-    // Works whose title matches, and works by people whose name matches. The
-    // second takes two steps because scanning every work's maker is far slower
-    // than finding the person first.
-    const [byTitle, people] = await Promise.all([
-      select(`SELECT DISTINCT ?o WHERE { ?o a crm:E22_Human-Made_Object ; rdfs:label ?l .
-        FILTER(${words}) } LIMIT ${limit}`),
-      select(`SELECT DISTINCT ?p WHERE { ?p a crm:E21_Person ; rdfs:label ?l .
-        FILTER(${words}) } LIMIT ${MAX_PEOPLE}`),
-    ]);
-
-    let byMaker: Record<string, string>[] = [];
-    if (people.length) {
-      const list = people.map((p) => `<${p.p}>`).join(" ");
-      byMaker = await select(`SELECT DISTINCT ?o WHERE { VALUES ?p { ${list} }
-        ?prod crm:P14_carried_out_by ?p . ?o crm:P108i_was_produced_by ?prod } LIMIT ${limit}`);
-    }
-
-    // Alternate the two lists so neither crowds out the other.
-    const ids: string[] = [];
-    const seen = new Set<string>();
-    for (
-      let i = 0;
-      ids.length < limit && i < Math.max(byTitle.length, byMaker.length);
-      i++
-    ) {
-      for (const list of [byMaker, byTitle]) {
-        const uri = list[i]?.o;
-        if (uri && !seen.has(uri) && ids.length < limit) {
-          seen.add(uri);
-          ids.push(uuidOf(uri));
-        }
-      }
-    }
-
-    const rows = await summaries(ids);
-    const order = new Map(ids.map((id, i) => [id, i]));
-    return rows
-      .sort(
-        (a, b) => (order.get(uuidOf(a.o)) ?? 0) - (order.get(uuidOf(b.o)) ?? 0),
-      )
-      .map(rowToArtwork);
+    return withFallback(
+      async () => (await siteSearch(query, limit)).slice(0, limit).map(hitToArtwork),
+      () => sparqlSearch(query, limit),
+    );
   },
 
   async getArtwork(id) {
     let uuid = id.trim();
     if (!UUID.test(uuid)) {
-      // An accession number such as "90.PA.20": Getty puts it at the end of the label.
-      const rows =
-        await select(`SELECT ?o WHERE { ?o a crm:E22_Human-Made_Object ; rdfs:label ?l .
-        FILTER(STRENDS(LCASE(STR(?l)), ${literal(`(${uuid})`.toLowerCase())})) } LIMIT 1`);
-      if (!rows[0]) throw new Error(`No Getty artwork found for '${id}'.`);
-      uuid = uuidOf(rows[0].o);
+      const found = await uuidByAccession(uuid);
+      if (!found) throw new Error(`No Getty artwork found for '${id}'.`);
+      uuid = found;
     }
     const record = await getJson<LinkedArtNode>(`${OBJECT_BASE}/${uuid}`, {
       timeoutMs: TIMEOUT_MS,
