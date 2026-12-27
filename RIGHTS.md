@@ -1,3 +1,7 @@
+---
+created: 2026-12-26T18:53:38+00:00
+timestamp: 2026-12-26T18:53:38+00:00
+---
 # Rights and terms, by source
 
 Where each source states its terms, what they say, and what art-mcp reads. This is a guide,
@@ -19,7 +23,7 @@ from this project's own notes or code that still needs confirming on the officia
 | `whitney` | Downloadable datasets CC0; API data "may be protected by copyright" | Not openly licensed; personal use, otherwise licensed through Scala | [Open access](https://whitney.org/open-access), [API](https://whitney.org/about/website/api), [images and permissions](https://whitney.org/collection/images-and-permissions), [terms](https://whitney.org/terms-and-conditions) | Copyright notice on each work, plus a fixed statement | 2026-12-26 |
 | `smk` | Not found | Public domain works are free to use; others in copyright | [SMK Open](https://smk.dk/en/article/smk-open), [API](https://smk.dk/en/article/smk-api) | `public_domain`, `rights` | 2026-12-26 |
 | `risd` | Not found | Unrestricted for public domain works; otherwise contact the museum. art-mcp shows no RISD images | [API](https://risdmuseum.org/node/1151906), [image request](https://risdmuseum.org/node/13783) | `publicDomain` | 2026-12-26 |
-| `getty` | CC0 † | CC0 for Open Content works; others personal and non-commercial | [Terms of use](https://www.getty.edu/legal/terms-of-use/), [Open Content FAQs](https://www.getty.edu/projects/open-content-program/faqs/) | Rights statement in each record | 2026-12-26 |
+| `getty` | CC0; some descriptions and biographies CC BY 4.0 or other terms, stated in the record | CC0 for Open Content works; others personal and non-commercial | [Collection data](https://data.getty.edu/museum/collection/docs/), [terms of use](https://www.getty.edu/legal/terms-of-use/), [Open Content FAQs](https://www.getty.edu/projects/open-content-program/faqs/) | Rights statement in each record | 2026-12-27 |
 | `vam` | Under the V&A's API terms | Non-commercial, with size limits: up to A5 in print and 768 pixels online | [Terms and conditions](https://www.vam.ac.uk/info/va-websites-terms-conditions/) (section 9 covers the API) | Fixed statement; no per-object field | 2026-12-26 |
 | `japansearch` | CC0 unless the contributing database says otherwise | Set by each contributing organisation | [Policy](https://jpsearch.go.jp/en/policy), [rights statements](https://jpsearch.go.jp/en/policy/available-rights-statements) | `contentsRightsType` | 2026-12-26 |
 | `puam` | Not stated in the API | Public domain works can be downloaded freely; others need permission | [Image use and access](https://artmuseum.princeton.edu/collections/image-use-and-access), [terms](https://artmuseum.princeton.edu/terms-and-conditions) | Restriction flags; fixed statement | 2026-12-01 |
@@ -41,6 +45,7 @@ from this project's own notes or code that still needs confirming on the officia
 - `whitney` describes its data as CC0. That is true of the museum's downloadable datasets,
   but its API page is more cautious.
 - `wikidata` reports the artwork's copyright status, not the licence of the photograph.
+- `getty` describes all its collection data as CC0, but some descriptions carry other terms.
 - `rijksmuseum` returns the object number where the credit line should be.
 
 ## Keeping this up to date
