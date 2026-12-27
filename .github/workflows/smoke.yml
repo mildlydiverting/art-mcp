@@ -1,105 +1,113 @@
-name: Nightly smoke test
+name: Live museum check
 
-# Museum APIs rot silently — the Rijksmuseum endpoint this server was built on
+# Museum APIs rot silently: the Rijksmuseum endpoint this server was built on
 # started answering 410 Gone with no announcement, and nothing noticed until a
-# user hit it. This exercises every provider against the live APIs each night.
+# user hit it. This tries every source against the live APIs once a week.
+#
+# A source that fails is tried again five hours later, and only then reported,
+# in one GitHub issue that changes only when something changes. The run itself
+# goes red only if the check breaks. See src/scripts/smoke-issue.ts.
 
 on:
   schedule:
-    # 06:00 UTC — outside peak hours for the museums we query.
-    - cron: "0 6 * * *"
+    - cron: "17 6 * * 1" # Monday: every source
+    - cron: "17 11 * * 1" # Monday, later: only those that failed
   workflow_dispatch:
-  push:
-    paths:
-      - "src/**"
-      - ".github/workflows/smoke.yml"
 
 permissions:
   contents: read
   issues: write
 
+concurrency: live-museum-check
+
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    env:
+      PASS: ${{ github.event_name == 'workflow_dispatch' && 'manual' || github.event.schedule == '17 11 * * 1' && 'second' || 'first' }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Get today's date
+        id: today
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-node@v4
+      # The first check leaves its failures here for the second.
+      - name: Look for museums to try again
+        id: suspects
+        if: env.PASS == 'second'
+        uses: actions/cache/restore@v6
         with:
-          node-version: 20
+          path: suspects.txt
+          key: suspects-${{ steps.today.outputs.date }}
+
+      - name: Decide whether there is anything to do
+        id: plan
+        env:
+          FOUND: ${{ steps.suspects.outputs.cache-hit }}
+        run: |
+          if [ "$PASS" = second ] && [ "$FOUND" != true ]; then
+            echo "Nothing failed this morning."
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+            if [ "$PASS" = second ]; then mv suspects.txt "$RUNNER_TEMP/suspects.txt"; fi
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.plan.outputs.go
+
+      - uses: actions/setup-node@v7
+        if: steps.plan.outputs.go
+        with:
+          node-version: 24
           cache: npm
 
       - run: npm ci
+        if: steps.plan.outputs.go
 
-      - name: Run smoke test
+      - run: npm run build
+        if: steps.plan.outputs.go
+
+      - name: Try the museums
         id: smoke
+        if: steps.plan.outputs.go
         continue-on-error: true
         env:
           # Optional: set these repo secrets to include the key-gated sources in
           # the run. Without one, that source reports as skipped, not failed.
           HARVARD_API_KEY: ${{ secrets.HARVARD_API_KEY }}
-          # Must be a real api.data.gov key — DEMO_KEY allows only 10 requests
-          # per hour and would make the nightly run flap.
+          # Must be a real api.data.gov key: DEMO_KEY allows only a few requests
+          # an hour and would make the check flap.
           SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
           TEPAPA_API_KEY: ${{ secrets.TEPAPA_API_KEY }}
           EUROPEANA_API_KEY: ${{ secrets.EUROPEANA_API_KEY }}
           PARISMUSEES_API_KEY: ${{ secrets.PARISMUSEES_API_KEY }}
           MUSEUMDATASERVICE_API_KEY: ${{ secrets.MUSEUMDATASERVICE_API_KEY }}
-        run: npm run smoke
+        run: |
+          if [ "$PASS" = second ]; then
+            xargs node dist/scripts/smoke.js < "$RUNNER_TEMP/suspects.txt"
+          else
+            node dist/scripts/smoke.js
+          fi
 
-      - name: Report failure
-        if: steps.smoke.outcome == 'failure'
-        uses: actions/github-script@v7
+      - name: Update the issue, if anything has changed
+        id: issue
+        if: steps.plan.outputs.go
         env:
-          # Passed as env rather than interpolated into the script body: the
-          # report contains artwork titles straight from the museum APIs, and
-          # `${` or a backtick in a title would otherwise break out into code.
+          GITHUB_TOKEN: ${{ github.token }}
+          # Passed as env, never written into the script: the report holds artwork
+          # titles straight from the museums.
           REPORT: ${{ steps.smoke.outputs.report }}
+          TESTED: ${{ steps.smoke.outputs.tested }}
           FAILED: ${{ steps.smoke.outputs.failed }}
+        run: node dist/scripts/smoke-issue.js
+
+      - name: Note the failures for later
+        if: steps.issue.outputs.suspects
+        env:
+          SUSPECTS: ${{ steps.issue.outputs.suspects }}
+        run: echo "$SUSPECTS" > suspects.txt
+
+      - uses: actions/cache/save@v6
+        if: steps.issue.outputs.suspects
         with:
-          script: |
-            const report = process.env.REPORT || '(no report captured)';
-            const failed = process.env.FAILED || 'unknown';
-            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const label = 'smoke-failure';
-            const body = [
-              `Nightly smoke test failed for: **${failed}**`,
-              '',
-              '```',
-              report,
-              '```',
-              '',
-              `[Full run log](${runUrl})`,
-            ].join('\n');
-
-            // Reuse an open issue so a source that stays down doesn't file a
-            // fresh issue every single night.
-            const { data: open } = await github.rest.issues.listForRepo({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'open',
-              labels: label,
-            });
-
-            if (open.length > 0) {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: open[0].number,
-                body: `Still failing as of ${new Date().toISOString().slice(0, 10)}.\n\n${body}`,
-              });
-              core.info(`Commented on existing issue #${open[0].number}`);
-            } else {
-              const { data: created } = await github.rest.issues.create({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                title: `Smoke test failing: ${failed}`,
-                body,
-                labels: [label],
-              });
-              core.info(`Opened issue #${created.number}`);
-            }
-
-      - name: Fail the job if the smoke test failed
-        if: steps.smoke.outcome == 'failure'
-        run: exit 1
+          path: suspects.txt
+          key: suspects-${{ steps.today.outputs.date }}

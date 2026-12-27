@@ -16,6 +16,9 @@ is remote `upstream`.
 - `src/providers/*.ts`: one file per museum source. `index.ts` lists them all.
 - `src/lib/`: shared helpers (HTTP, images, IIIF, concurrency).
 - `src/scripts/smoke.ts`: live smoke test. Run with `npm run smoke`.
+- `src/scripts/smoke-issue.ts`: decides when the weekly check (`smoke.yml`) opens,
+  updates or closes its one GitHub issue. `test.yml` runs the offline tests on every push.
+  Both need Actions and Issues switched on in the fork's GitHub settings.
 - `manifest.json` + `scripts/build-mcpb.mjs`: the Claude Desktop bundle.
   `npm run build:mcpb` writes `art-mcp.mcpb` (git-ignored; attach it to a
   release). `test/manifest.test.ts` fails if the manifest's version, tools or
@@ -260,7 +263,7 @@ the Search API key), sent as a Bearer header. Adapter `src/providers/mds.ts`, te
 ## Saved test data (plan, agreed 2026-11-22)
 
 Goal: tests that run without the live APIs, so a change to our code can be
-checked offline and in CI. The nightly smoke test stays, to catch museums
+checked offline and in CI. The weekly live check stays, to catch museums
 changing their APIs.
 
 Approach: record and replay at the `fetch` seam. Every provider fetches

@@ -1,6 +1,8 @@
 # art-mcp
 
-[![Nightly smoke test](https://github.com/mildlydiverting/art-mcp/actions/workflows/smoke.yml/badge.svg)](https://github.com/mildlydiverting/art-mcp/actions/workflows/smoke.yml)
+[![Tests](https://github.com/mildlydiverting/art-mcp/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/mildlydiverting/art-mcp/actions/workflows/test.yml)
+[![Museum alerts](https://img.shields.io/github/issues-search/mildlydiverting/art-mcp?query=is%3Aissue%20is%3Aopen%20label%3Amuseum-down&label=museum%20alerts&color=blue)](https://github.com/mildlydiverting/art-mcp/issues?q=is%3Aissue+label%3Amuseum-down)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 An [MCP](https://modelcontextprotocol.io) server for searching museum collections and viewing artwork images and metadata — right inside Claude (or any MCP client).
 
@@ -387,16 +389,17 @@ Museum APIs rot quietly. The Rijksmuseum endpoint this server was originally bui
 retired and started answering `410 Gone` with no announcement — the kind of break that
 only surfaces when a user hits it.
 
-So a [nightly workflow](.github/workflows/smoke.yml) runs the full
-search → detail → image path against every live API and opens an issue when a source that
-used to work stops working. Run it yourself with:
+So a [weekly check](.github/workflows/smoke.yml) tries search, details and an image on every
+live source. If one fails, it is tried again a few hours later. If it fails twice, it goes on
+a single GitHub issue, which closes when every museum on it works again. The "museum alerts"
+badge above is 1 while that issue is open. Run the check yourself with:
 
 ```bash
-npm run smoke
+npm run smoke            # every source
+npm run smoke -- getty   # just one
 ```
 
-Known-broken checks (none at present) are reported
-but don't fail the run, so a red badge always means something new actually broke.
+The [offline tests](.github/workflows/test.yml) run on every push, and never contact a museum.
 
 ## Development
 
@@ -405,6 +408,7 @@ npm install
 npm run build     # compile to dist/
 npm run dev       # run from source with tsx
 npm run inspect   # build + open the MCP Inspector
+npm test          # offline tests
 npm run smoke     # exercise every provider against the live APIs
 ```
 
