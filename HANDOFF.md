@@ -245,6 +245,11 @@ the Search API key), sent as a Bearer header. Adapter `src/providers/mds.ts`, te
   all works in one query takes 25s+, so find the person first. A full record is
   about 440KB and is fetched only for detail. Words must all match in a title or
   in a maker name, so "van gogh irises" finds nothing.
+  The endpoint has bad spells (401 for everyone from 2026-10-12; timeouts on
+  2026-12-27, then recovered). Each query gets 15s, then a "try again later" error.
+  Getty's website has a faster search, but it is undocumented: decided 2026-12-27
+  not to use it.
+  Images need `^843,`: Getty refuses to enlarge a small original without the `^`.
 - **Linked Art:** `@thegetty/linkedart.js` is a dependency (no bundled types, so
   `src/linkedart.d.ts` declares the helpers used). Rijksmuseum uses it for titles
   and accession numbers, checked identical to a saved baseline. Beware: its

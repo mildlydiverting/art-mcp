@@ -10,7 +10,7 @@ import {
   normalizeFieldToArray,
   type LinkedArtNode,
 } from "@thegetty/linkedart.js";
-import { FULL_WIDTH, THUMB_WIDTH, iiifAtWidth } from "../lib/iiif.js";
+import { FULL_WIDTH, THUMB_WIDTH } from "../lib/iiif.js";
 import { getJson } from "../lib/http.js";
 import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 
@@ -18,6 +18,10 @@ import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 // API cannot list or search records, so search goes through the SPARQL
 // endpoint and a record is fetched only when its detail is wanted (a record
 // runs to hundreds of kilobytes).
+//
+// The endpoint has bad spells: 401 for everyone from 2026-10-12, and minutes of
+// timeouts on 2026-12-27 before it recovered. Getty's website has a faster
+// search, but it is undocumented, so we deliberately do not use it.
 const SPARQL = "https://data.getty.edu/museum/collection/sparql";
 const OBJECT_BASE = "https://data.getty.edu/museum/collection/object";
 
@@ -29,6 +33,9 @@ const AAT = {
 /** Getty's own classification for "Vincent van Gogh (Dutch, 1853 - 1890)". */
 const PRODUCER_DESCRIPTION =
   "https://data.getty.edu/local/thesaurus/producer-description";
+
+/** A normal search query takes 1-4s; past this the endpoint is having a bad spell. */
+const SEARCH_TIMEOUT_MS = 15_000;
 
 /** Slower than the museum APIs, and a record is large. */
 const TIMEOUT_MS = 30_000;
@@ -50,10 +57,18 @@ interface SparqlResponse {
 
 async function select(query: string): Promise<Record<string, string>[]> {
   const url = `${SPARQL}?${new URLSearchParams({ query: `${PREFIXES}\n${query}` })}`;
-  const res = await getJson<SparqlResponse>(url, {
-    timeoutMs: TIMEOUT_MS,
-    headers: { Accept: "application/sparql-results+json" },
-  });
+  let res: SparqlResponse;
+  try {
+    res = await getJson<SparqlResponse>(url, {
+      timeoutMs: SEARCH_TIMEOUT_MS,
+      headers: { Accept: "application/sparql-results+json" },
+    });
+  } catch (err) {
+    throw new Error(
+      "Getty's search service is not answering properly; try again later. A known work can " +
+        `still be opened by its UUID. (${err instanceof Error ? err.message : String(err)})`,
+    );
+  }
   return (res.results?.bindings ?? []).map((row) =>
     Object.fromEntries(
       Object.entries(row).flatMap(([k, v]) => (v ? [[k, v.value]] : [])),
@@ -101,14 +116,16 @@ function plainText(text: string | undefined): string | undefined {
 }
 
 /** Image URL from the record, bounded to a width a model can take in. */
+/**
+ * Bounded image URLs. Getty refuses a width above the original's unless it is
+ * marked `^` (IIIF Image API 3), and some originals are only 550px wide.
+ */
 function imagesOf(url: string | undefined): {
   imageUrl?: string;
   thumbnailUrl?: string;
 } {
-  return {
-    imageUrl: iiifAtWidth(url, FULL_WIDTH),
-    thumbnailUrl: iiifAtWidth(url, THUMB_WIDTH),
-  };
+  const at = (width: number) => url?.replace(/\/full\/(max|full)\//, `/full/^${width},/`);
+  return { imageUrl: at(FULL_WIDTH), thumbnailUrl: at(THUMB_WIDTH) };
 }
 
 interface Row {
