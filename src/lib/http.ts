@@ -1,4 +1,5 @@
 import { VERSION } from "../version.js";
+import { MAX_WAIT_MS, PausedError, pauseAsked, queueFor } from "./throttle.js";
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
@@ -50,10 +51,19 @@ export class HttpError extends Error {
   }
 }
 
+/** A refusal for asking too often, with the pause the server wants. */
+class TooManyRequests extends HttpError {
+  constructor(
+    cause: HttpError,
+    readonly pauseMs: number,
+  ) {
+    super(cause.message, cause.status, cause.url);
+  }
+}
+
 /**
- * Fetch with a timeout that covers the whole exchange, body included. `read`
- * consumes the response while the timer is still running; the timer used to
- * be cleared as soon as headers arrived, so a stalled body hung forever.
+ * Send a request when its server's queue allows. If the server says it is too
+ * busy, pause that queue, then try once more if the pause is short.
  */
 async function request<T>(
   url: string,
@@ -61,6 +71,35 @@ async function request<T>(
   timeoutMs: number | undefined,
   read: (res: Response) => Promise<T>,
   secret?: string,
+): Promise<T> {
+  const queue = queueFor(url);
+  for (let repeat = false; ; repeat = true) {
+    try {
+      // The timeout starts inside, so time spent queueing does not use it up.
+      return await queue.run(() => send(url, init, timeoutMs, read, secret, repeat));
+    } catch (err) {
+      if (err instanceof PausedError) throw new HttpError(err.message, 429, redact(url, secret));
+      if (!(err instanceof TooManyRequests)) throw err;
+      queue.pause(err.pauseMs);
+      if (repeat || err.pauseMs > MAX_WAIT_MS) {
+        throw new HttpError(new PausedError(err.pauseMs).message, err.status, err.url);
+      }
+    }
+  }
+}
+
+/**
+ * Fetch with a timeout that covers the whole exchange, body included. `read`
+ * consumes the response while the timer is still running; the timer used to
+ * be cleared as soon as headers arrived, so a stalled body hung forever.
+ */
+async function send<T>(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number | undefined,
+  read: (res: Response) => Promise<T>,
+  secret: string | undefined,
+  repeat: boolean,
 ): Promise<T> {
   timeoutMs ??= DEFAULT_TIMEOUT_MS;
   const controller = new AbortController();
@@ -83,7 +122,9 @@ async function request<T>(
       },
     });
     if (!res.ok) {
-      throw fail(`Request failed with status ${res.status} ${res.statusText}`, res.status);
+      const error = fail(`Request failed with status ${res.status} ${res.statusText}`, res.status);
+      const pauseMs = pauseAsked(res, repeat);
+      throw pauseMs === undefined ? error : new TooManyRequests(error, pauseMs);
     }
     return await read(res);
   } catch (err) {

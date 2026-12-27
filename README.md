@@ -272,6 +272,20 @@ Every source has its own rules about reuse. [RIGHTS.md](RIGHTS.md) lists each on
 terms say, a link to the official page, what art-mcp reads from the record, and when it was
 last checked.
 
+## Going easy on museum servers
+
+art-mcp only sends requests when you ask for something. Every request names art-mcp and
+links to this repository, and passes through a queue for that museum
+([`src/lib/throttle.ts`](src/lib/throttle.ts)):
+
+- at most three requests at once, and five a second, unless the museum's own guidance or
+  the way its API works calls for something different
+- if a museum says "too many requests", art-mcp stops for as long as it asks. It tries once
+  more if that is ten seconds or less; otherwise it tells you when to try again
+
+Daily and hourly quotas are not counted. When you use one up, the museum's own refusal
+stops art-mcp.
+
 ## Privacy
 
 art-mcp collects nothing itself: no accounts, no analytics, no telemetry. It runs on your
