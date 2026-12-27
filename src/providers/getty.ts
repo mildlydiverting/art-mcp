@@ -20,8 +20,8 @@ import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 //
 // The documented API cannot search by keyword except through SPARQL, and that
 // endpoint is unreliable: it answered 401 to everyone from 2026-10-12, worked
-// again in November, and on 2026-12-27 hung on even `ASK { ?s ?p ?o }`. So
-// search uses the JSON service behind Getty's own collection search page. It is
+// again in November, and on 2026-12-27 was erratic: tiny queries took anything
+// from 0.5s to over 55s, and title and maker searches timed out. So search uses the JSON service behind Getty's own collection search page. It is
 // undocumented and could change without notice, which is why SPARQL stays as
 // the fallback.
 const COLLECTION_SITE = "https://www.getty.edu/art/collection";
