@@ -12,6 +12,7 @@ import {
 } from "@thegetty/linkedart.js";
 import { FULL_WIDTH, THUMB_WIDTH } from "../lib/iiif.js";
 import { getJson } from "../lib/http.js";
+import { CC0, rightsFromUri } from "../lib/rights.js";
 import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 
 // J. Paul Getty Museum collection. Open, no key. The data is Linked Art, but the
@@ -210,6 +211,11 @@ function toDetail(record: LinkedArtNode, id: string): ArtworkDetail {
     );
 
   const rights = getRightsStatements(record)[0];
+  const licenceUri = normalizeFieldToArray(record, "referred_to_by")
+    .filter((r) => r.content === rights && typeof r.id === "string")
+    .map((r) => String(r.id))
+    .find((id) => /creativecommons\.org|rightsstatements\.org/.test(id));
+  const licence = licenceUri ? rightsFromUri(licenceUri) : undefined;
   const description = plainText(
     getReferredToByClassification(record, AAT.description),
   );
@@ -233,7 +239,19 @@ function toDetail(record: LinkedArtNode, id: string): ArtworkDetail {
     isPublicDomain: rights
       ? /^(no copyright|public domain)$/i.test(rights.trim())
       : undefined,
-    license: rights ? `${rights}; collection data CC0` : undefined,
+    accessionNumber: getAccessionNumbers(record)[0],
+    // Collection data is CC0, but some descriptions are CC BY 4.0, so say only
+    // what the record says about the work.
+    // Getty's words are about the work ("No Copyright"); the link beside them is
+    // the licence on its image (CC0), so that is what a caption should name.
+    license: rights && licence ? `${rights}. Image: ${licence.licenseName}` : rights,
+    licenseName: licence?.licenseName ?? rights,
+    licenseUrl: licence?.licenseUrl,
+    // https://www.getty.edu/projects/open-content-program/faqs/
+    imageCredit:
+      licence?.licenseUrl === CC0.licenseUrl
+        ? "Digital image courtesy of Getty's Open Content Program."
+        : undefined,
     description:
       description && description.length > DESCRIPTION_LIMIT
         ? `${description.slice(0, DESCRIPTION_LIMIT).trimEnd()}…`

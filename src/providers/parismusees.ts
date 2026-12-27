@@ -1,4 +1,6 @@
 import { postJson, redact } from "../lib/http.js";
+import { invertedName } from "../lib/citation.js";
+import { CC0 } from "../lib/rights.js";
 import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 
 // Paris Musées: the 14 museums of the City of Paris (Petit Palais, Carnavalet,
@@ -232,6 +234,17 @@ function artistOf(o: Oeuvre): string | undefined {
   return authors.length ? [...new Set(authors)].join("; ") : undefined;
 }
 
+function makersOf(o: Oeuvre): ArtworkDetail["makers"] {
+  const makers = (o.fieldOeuvreAuteurs ?? []).flatMap((a) => {
+    const listed = clean(a.entity?.fieldAuteurAuteur?.entity?.name);
+    const name = personName(listed);
+    if (!name) return [];
+    const attribution = clean(a.entity?.fieldAuteurAttribution);
+    return [attribution ? { name: `${name} (${attribution})` } : { name, ...invertedName(listed) }];
+  });
+  return makers.length ? makers : undefined;
+}
+
 function dateOf(o: Oeuvre): string | undefined {
   const d = o.fieldDateProduction;
   if (clean(o.fieldCartelDatation)) return clean(o.fieldCartelDatation);
@@ -270,6 +283,12 @@ function toDetail(o: Oeuvre, id: string): ArtworkDetail {
     department: clean(museum?.fieldMuseeTitreCourt) ?? clean(museum?.name),
     creditLine: clean(o.fieldCartelModeAcquisition),
     isPublicDomain: Boolean(free),
+    institution: clean(museum?.name) ?? clean(museum?.fieldMuseeTitreCourt) ?? "Paris Musées",
+    // One of the fourteen, Hauteville House, is in Guernsey.
+    institutionLocation: /hauteville|guernesey/i.test(museum?.name ?? "") ? undefined : "Paris",
+    makers: makersOf(o),
+    licenseName: rights,
+    licenseUrl: rights && /^CC0\b/.test(rights) ? CC0.licenseUrl : undefined,
     // The museum's own statement, verbatim ("CC0 Paris Musées / …"). It is not
     // shortened to "CC0": a qualified statement must not read as plain CC0, and
     // a missing one must not be filled in.

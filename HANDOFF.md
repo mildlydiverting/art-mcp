@@ -263,6 +263,14 @@ the Search API key), sent as a Bearer header. Adapter `src/providers/mds.ts`, te
   matches; use `getValuesByClassification` where a miss must be empty.
 - Harvard image fetches occasionally time out at 30s; search and detail are fine.
 
+- **Citations** (`src/lib/citation.ts`, tool `format_citation`): formats agreed with Kim
+  2026-12-27. `tasl` is author (date) title - source, licence. `markdown` is her house mix
+  of APA and Harvard, named as in md-books-mcp. Never guess rights, and never guess a
+  surname: names are inverted only when the museum marks the surname. A new source should
+  set `licenseName`, `licenseUrl`, `accessionNumber`, and `makers` if it has sort names; a
+  single museum also needs a row in `HOLDERS`. Harvard, APA and Chicago are still to come,
+  through Citation.js and official `.csl` files, never hand-written.
+
 ## Saved test data (plan, agreed 2026-11-22)
 
 Goal: tests that run without the live APIs, so a change to our code can be

@@ -10,6 +10,8 @@ const ITEM_PAGE = "https://collections.vam.ac.uk/item";
 // use; commercial reuse needs a licence. There is no per-object rights field to
 // read, so every record carries the same statement rather than a guess.
 const LICENSE = "V&A API Terms — personal and educational use";
+const LICENSE_NAME = "V&A terms and conditions";
+const LICENSE_URL = "https://www.vam.ac.uk/info/va-websites-terms-conditions/";
 
 // --- Search shapes (only the parts we read) ----------------------------------
 
@@ -53,6 +55,7 @@ interface VamRecord {
   dimensions?: VamDimension[];
   collectionCode?: VamText;
   creditLine?: string;
+  accessionNumber?: string;
   summaryDescription?: string;
   physicalDescription?: string;
   objectHistory?: string;
@@ -113,7 +116,7 @@ function artistOf(record: VamRecord): string | undefined {
   const names = (record.artistMakerPerson ?? [])
     .map((p) => withQualifier(p.name?.text, p.association?.text))
     .filter((n): n is string => Boolean(n));
-  return names.length ? [...new Set(names)].join(", ") : undefined;
+  return names.length ? [...new Set(names)].join("; ") : undefined;
 }
 
 function toCompact(r: VamSearchRecord): Artwork {
@@ -137,6 +140,7 @@ function toCompact(r: VamSearchRecord): Artwork {
     date: r._primaryDate || undefined,
     ...images,
     museumUrl: itemPage(r.systemNumber),
+    licenseName: LICENSE_NAME,
   };
 }
 
@@ -158,6 +162,9 @@ function toDetail(record: VamRecord): ArtworkDetail {
     culture: place || undefined,
     creditLine: record.creditLine || undefined,
     license: LICENSE,
+    licenseName: LICENSE_NAME,
+    licenseUrl: LICENSE_URL,
+    accessionNumber: record.accessionNumber || undefined,
     description:
       record.summaryDescription ||
       record.physicalDescription ||

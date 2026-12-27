@@ -1,4 +1,5 @@
 import { getJson } from "../lib/http.js";
+import { rightsFromUri } from "../lib/rights.js";
 import type { Artwork, ArtworkDetail, Provider, Source } from "../types.js";
 
 // Europeana aggregates records from thousands of European museums, libraries and
@@ -137,49 +138,6 @@ function fromProxies(
   return [];
 }
 
-// --- Rights ------------------------------------------------------------------
-
-const RIGHTS_STATEMENTS: Record<string, string> = {
-  InC: "In Copyright",
-  "InC-EDU": "In Copyright, educational use permitted",
-  "InC-NC": "In Copyright, non-commercial use permitted",
-  "InC-RUU": "In Copyright, rights-holder unlocatable",
-  NoC: "No Copyright",
-  "NoC-NC": "No Copyright, non-commercial use only",
-  "NoC-OKLR": "No Copyright, other known legal restrictions",
-  "NoC-CR": "No Copyright, contractual restrictions",
-  CNE: "Copyright Not Evaluated",
-  UND: "Copyright Undetermined",
-  NKC: "No Known Copyright",
-};
-
-/** Turn a rights URI into a short label, and say whether it means public domain. */
-function rightsOf(uri: string | undefined): {
-  license?: string;
-  isPublicDomain?: boolean;
-} {
-  if (!uri) return {};
-  const cc = uri.match(/creativecommons\.org\/licenses\/([a-z-]+)\/([\d.]+)/i);
-  if (cc)
-    return {
-      license: `CC ${cc[1].toUpperCase()} ${cc[2]}`,
-      isPublicDomain: false,
-    };
-  if (/publicdomain\/zero/i.test(uri))
-    return { license: "CC0 1.0", isPublicDomain: true };
-  if (/publicdomain\/mark/i.test(uri)) {
-    return { license: "Public Domain Mark 1.0", isPublicDomain: true };
-  }
-  const statement = uri.match(
-    /rightsstatements\.org\/vocab\/([A-Za-z-]+)\//,
-  )?.[1];
-  if (statement)
-    return {
-      license: RIGHTS_STATEMENTS[statement] ?? `Rights statement ${statement}`,
-    };
-  return { license: uri };
-}
-
 // --- Mapping -----------------------------------------------------------------
 
 /** The thumbnail service takes a `size` parameter; without one it returns 400px. */
@@ -198,6 +156,7 @@ function toCompact(item: SearchItem, source: Source): Artwork {
     imageUrl: preview,
     thumbnailUrl: preview ? thumbnailOf(preview) : undefined,
     museumUrl: item.edmIsShownAt?.[0] ?? item.guid,
+    licenseName: rightsFromUri(item.rights?.[0]).licenseName,
   };
 }
 
@@ -216,7 +175,7 @@ function toDetail(object: RecordObject, source: Source): ArtworkDetail {
     /\s+/g,
     " ",
   );
-  const rights = rightsOf(aggregation?.edmRights?.def?.[0]);
+  const rights = rightsFromUri(aggregation?.edmRights?.def?.[0]);
   const creators = creatorsOf(object);
   const dimensions = fromProxies(proxies, "dctermsExtent");
   const medium = fromProxies(proxies, "dctermsMedium");
@@ -241,6 +200,8 @@ function toDetail(object: RecordObject, source: Source): ArtworkDetail {
       description && description.length > DESCRIPTION_LIMIT
         ? `${description.slice(0, DESCRIPTION_LIMIT).trimEnd()}…`
         : description,
+    institution: provider,
+    license: rights.licenseName,
     ...rights,
   };
 }

@@ -212,7 +212,14 @@ function toCompact(work: Work, source: Provider["id"]): Artwork {
     date: dateOf(work),
     ...imagesOf(work),
     museumUrl: `${SITE}/${encodeURIComponent(work.id)}`,
+    licenseName: licenseNameOf(rightsLocation(work)),
   };
+}
+
+/** "Attribution 4.0 International (CC BY 4.0)" -> "CC BY 4.0". */
+function licenseNameOf(loc: Location | undefined): string | undefined {
+  const label = clean(loc?.license?.label);
+  return label?.match(/\((CC[^)]+)\)/)?.[1] ?? label;
 }
 
 /**
@@ -286,6 +293,8 @@ function toDetail(work: Work, source: Provider["id"]): ArtworkDetail {
     // Only stated outright by the Public Domain Mark.
     ...(licenseId === "pdm" ? { isPublicDomain: true } : {}),
     license: licenseOf(loc),
+    licenseUrl: clean(loc?.license?.url),
+    accessionNumber: clean(work.referenceNumber),
     description: descriptionOf(work, loc),
   };
 }

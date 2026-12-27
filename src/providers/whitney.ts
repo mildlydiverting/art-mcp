@@ -30,6 +30,7 @@ interface WhitneyAttributes {
   medium?: string;
   dimensions?: string;
   classification?: string;
+  accession_number?: string;
   credit_line?: string;
   object_label?: string;
   description?: string;
@@ -91,6 +92,7 @@ function toCompact(r: WhitneyResource): Artwork {
     imageUrl: image,
     thumbnailUrl: image,
     museumUrl: `${WORK_PAGE}/${encodeURIComponent(String(r.id))}`,
+    licenseName: rightsNotice(a) ?? "Not openly licensed",
   };
 }
 
@@ -106,12 +108,12 @@ function toDetail(r: WhitneyResource): ArtworkDetail {
     // match to what other museums report as a department.
     department: a.classification || undefined,
     creditLine: a.credit_line || undefined,
-    // Metadata is CC0, but the Whitney's open-access dataset states that images
-    // are not part of it and must be licensed separately. isPublicDomain stays
-    // unset for that reason.
-    license:
-      `Data CC0; images not openly licensed${notice ? ` (${notice})` : ""}. ` +
-      `See ${PERMISSIONS}`,
+    accessionNumber: a.accession_number || undefined,
+    // The Whitney's downloadable datasets are CC0, but it says its API data may
+    // be protected by copyright, and images must be licensed separately. So
+    // isPublicDomain stays unset.
+    license: `Image not openly licensed${notice ? ` (${notice})` : ""}. See ${PERMISSIONS}`,
+    licenseUrl: PERMISSIONS,
     // `description` is a caption repeating the artist, title, medium and
     // credit; `object_label` is the curatorial text.
     description: truncate(plain(a.object_label), DESCRIPTION_LIMIT),

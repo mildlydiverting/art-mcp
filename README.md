@@ -188,7 +188,8 @@ to be the slowest source in an all-museum search.
 - **`list_sources`** — which museums are queryable right now.
 - **`search_artworks`** `{ query, source?, limit? }` — search one source or all of them; returns compact results with a `source` + `id` for each.
 - **`get_artwork`** `{ source, id }` — full metadata for one artwork.
-- **`get_artwork_image`** `{ source, id }` — downloads the image and returns it so the model can actually see it.
+- **`get_artwork_image`** `{ source, id }` — downloads the image and returns it so the model can actually see it, with a citation, credit line and rights.
+- **`format_citation`** `{ source, id, style? }` — a citation to copy and paste: `tasl` (artist, date, title, source, licence), `credit` (the museum's credit line), `markdown` (a house mix of APA and Harvard), `bibtex` or `csl-json`. It never guesses rights or which part of a name is the surname.
 
 ## Connect to Claude
 

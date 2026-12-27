@@ -15,10 +15,10 @@ from this project's own notes or code that still needs confirming on the officia
 
 | Source | Records | Images | Official terms | What art-mcp reads | Checked |
 | --- | --- | --- | --- | --- | --- |
-| `met` | CC0 | CC0 where marked Open Access; others limited to non-commercial, educational and personal use | [Image and data resources](https://www.metmuseum.org/policies/image-resources), [terms](https://www.metmuseum.org/policies/terms-and-conditions) | `isPublicDomain` | 2026-12-26 |
-| `artic` | CC0; descriptions may differ † | CC0 where marked public domain; others through Art Resource | [Image licensing](https://www.artic.edu/image-licensing), [open access](https://www.artic.edu/open-access/open-access-images), [terms](https://www.artic.edu/terms) | `is_public_domain` | 2026-12-26 |
-| `cleveland` | CC0 for open access content | CC0 for open access content | [Open access](https://www.clevelandart.org/open-access), [terms](https://clevelandart.org/terms-and-conditions) | `share_license_status` | 2026-12-26 |
-| `rijksmuseum` | CC0 | CC0 for works free of copyright; stated in each record | [Data policy](https://www.rijksmuseum.nl/en/data/policy), [information and data policy](https://data.rijksmuseum.nl/policy/information-and-data-policy) | Nothing yet | 2026-12-26 |
+| `met` | CC0 | CC0 where marked Open Access; others limited to non-commercial, educational and personal use | [Image and data resources](https://www.metmuseum.org/policies/image-resources), [terms](https://www.metmuseum.org/policies/terms-and-conditions) | `isPublicDomain`, `rightsAndReproduction` | 2026-12-26 |
+| `artic` | CC0; descriptions may differ † | CC0 where marked public domain; others through Art Resource | [Image licensing](https://www.artic.edu/image-licensing), [open access](https://www.artic.edu/open-access/open-access-images), [terms](https://www.artic.edu/terms) | `is_public_domain`, `copyright_notice` | 2026-12-26 |
+| `cleveland` | CC0 for open access content | CC0 for open access content | [Open access](https://www.clevelandart.org/open-access), [terms](https://clevelandart.org/terms-and-conditions) | `share_license_status`, `copyright` | 2026-12-26 |
+| `rijksmuseum` | CC0 | CC0 for works free of copyright; stated in each record | [Data policy](https://www.rijksmuseum.nl/en/data/policy), [information and data policy](https://data.rijksmuseum.nl/policy/information-and-data-policy) | Rights statement on each image | 2026-12-27 |
 | `nationalgallery` | CC0; descriptions CC BY 4.0 † | CC BY-NC-ND 4.0 † | [Collection data](https://www.nationalgallery.org.uk/documentation/ngacuk/collection-data) (licences are under its Help page) | Fixed statement; images only where the Gallery flags them public | 2026-12-26 |
 | `whitney` | Downloadable datasets CC0; API data "may be protected by copyright" | Not openly licensed; personal use, otherwise licensed through Scala | [Open access](https://whitney.org/open-access), [API](https://whitney.org/about/website/api), [images and permissions](https://whitney.org/collection/images-and-permissions), [terms](https://whitney.org/terms-and-conditions) | Copyright notice on each work, plus a fixed statement | 2026-12-26 |
 | `smk` | Not found | Public domain works are free to use; others in copyright | [SMK Open](https://smk.dk/en/article/smk-open), [API](https://smk.dk/en/article/smk-api) | `public_domain`, `rights` | 2026-12-26 |
@@ -30,7 +30,7 @@ from this project's own notes or code that still needs confirming on the officia
 | `wellcome` | CC0 † | Varies: public domain, Creative Commons or in copyright | [Copyright and images](https://docs.wellcomecollection.org/collections-information/lQ0fMyP8xr8hWWJiQkfl/enquiries/images-and-copyright/copyright-images), [terms](https://wellcome.org/about-us/privacy-and-terms) | `license` on the digital item | 2026-12-26 |
 | `wellcome-library` | Same as `wellcome` | Same as `wellcome` | [Copyright: archives](https://docs.wellcomecollection.org/collections-information/lQ0fMyP8xr8hWWJiQkfl/enquiries/images-and-copyright) | `license` on the digital item | 2026-12-26 |
 | `wikidata` | CC0 | Set file by file on Wikimedia Commons | [Wikidata licensing](https://www.wikidata.org/wiki/Wikidata:Licensing), [reusing Commons content](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia) | Copyright status of the work (P6216), not the Commons file's licence | 2026-12-26 |
-| `harvard` | Not found | Personal, non-commercial use, with credit | [Licensing](https://harvardartmuseums.org/licensing), [API](https://github.com/harvardartmuseums/api-docs) | Nothing yet | 2026-12-26 |
+| `harvard` | Not found | Personal, non-commercial use, with credit | [Licensing](https://harvardartmuseums.org/licensing), [API](https://github.com/harvardartmuseums/api-docs) | `copyright`; fixed statement | 2026-12-26 |
 | `smithsonian` | CC0 where marked; otherwise "usage conditions apply" | CC0 where marked; others personal, educational and non-commercial | [Terms of use](https://www.si.edu/termsofuse), [Open Access](https://si.edu/openaccess) | Usage access field on the media | 2026-12-26 |
 | `tepapa` | CC BY 4.0 | Varies by image; many are All Rights Reserved. Te Papa asks for respectful use of images of taonga and tūpuna | [API terms of use](https://tepapa.govt.nz/api-terms-of-use), [copyright](https://www.tepapa.govt.nz/copyright-and-terms-use) | `rights.title` | 2026-12-26 |
 | `europeana` | CC0 | Rights statement on each item | [Terms of use](https://europeana.eu/en/rights/terms-of-use), [data sources](https://www.europeana.eu/rights/europeana-data-sources) | `edm:rights` | 2026-12-26 |
@@ -40,13 +40,8 @@ from this project's own notes or code that still needs confirming on the officia
 
 ## Known gaps
 
-- `met`, `artic`, `cleveland`, `harvard` and `rijksmuseum` don't yet fill in `license`. The
-  first three do report `isPublicDomain`.
-- `whitney` describes its data as CC0. That is true of the museum's downloadable datasets,
-  but its API page is more cautious.
 - `wikidata` reports the artwork's copyright status, not the licence of the photograph.
-- `getty` describes all its collection data as CC0, but some descriptions carry other terms.
-- `rijksmuseum` returns the object number where the credit line should be.
+- `mds` and `puam` give no rights for individual images, so their citations say "Rights not stated".
 
 ## Keeping this up to date
 

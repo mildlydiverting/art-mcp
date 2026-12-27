@@ -1,5 +1,6 @@
 import { getJson } from "../lib/http.js";
 import { FULL_WIDTH } from "../lib/iiif.js";
+import { CC0 } from "../lib/rights.js";
 import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 
 // Smithsonian Open Access spans 21 museums behind one index, which is why it is
@@ -181,6 +182,14 @@ function museumUrlOf(row: EdanRow): string | undefined {
   return dnr?.record_link || dnr?.guid || undefined;
 }
 
+/** CC0 media is marked; anything else falls under the general terms. */
+function rightsOf(row: EdanRow) {
+  const access = firstMedia(row)?.usage?.access?.trim();
+  if (!access) return {};
+  if (access.toUpperCase() === "CC0") return CC0;
+  return { licenseName: access, licenseUrl: "https://www.si.edu/termsofuse" };
+}
+
 function toCompact(row: EdanRow): Artwork {
   return {
     source: "smithsonian",
@@ -190,6 +199,7 @@ function toCompact(row: EdanRow): Artwork {
     date: freetext(row, "date")[0]?.content || undefined,
     ...imagesOf(row),
     museumUrl: museumUrlOf(row),
+    licenseName: rightsOf(row).licenseName,
   };
 }
 
@@ -216,6 +226,9 @@ function toDetail(row: EdanRow): ArtworkDetail {
     creditLine: freetext(row, "creditLine")[0]?.content || undefined,
     isPublicDomain: access ? isCC0 : undefined,
     license: access || undefined,
+    ...rightsOf(row),
+    accessionNumber: labelled(row, "identifier", "Accession Number", "Object Number", "Catalog Number", "Object number"),
+    institution: freetext(row, "dataSource")[0]?.content || "Smithsonian Institution",
     description:
       labelled(row, "notes", "Description", "Label Text", "Summary") ??
       firstMedia(row)?.extDescrAccessibility,

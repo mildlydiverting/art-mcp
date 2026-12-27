@@ -1,4 +1,5 @@
 import { getJson } from "../lib/http.js";
+import { CC0, type Rights } from "../lib/rights.js";
 import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 
 const BASE = "https://openaccess-api.clevelandart.org/api/artworks";
@@ -31,6 +32,7 @@ interface ClevelandArtwork {
   culture?: string[];
   creditline?: string;
   share_license_status?: string;
+  copyright?: string | null;
   description?: string;
 }
 
@@ -52,6 +54,16 @@ function artistOf(creators: ClevelandCreator[] = []): string | undefined {
   );
 }
 
+const TERMS = "https://www.clevelandart.org/open-access";
+
+function rightsOf(a: ClevelandArtwork): Rights & { license?: string } {
+  const status = a.share_license_status?.trim();
+  if (status === "CC0") return { license: "CC0", ...CC0 };
+  const notice = a.copyright?.trim();
+  const stated = [status, notice].filter(Boolean).join(". ");
+  return stated ? { license: stated, licenseName: notice || status, licenseUrl: TERMS } : {};
+}
+
 function toCompact(a: ClevelandArtwork): Artwork {
   return {
     source: "cleveland",
@@ -62,6 +74,7 @@ function toCompact(a: ClevelandArtwork): Artwork {
     imageUrl: a.images?.web?.url ?? a.images?.print?.url ?? a.images?.full?.url,
     thumbnailUrl: a.images?.web?.url,
     museumUrl: a.url || undefined,
+    licenseName: rightsOf(a).licenseName,
   };
 }
 
@@ -74,6 +87,8 @@ function toDetail(a: ClevelandArtwork): ArtworkDetail {
     culture: a.culture?.join(", ") || undefined,
     creditLine: a.creditline || undefined,
     isPublicDomain: a.share_license_status === "CC0",
+    accessionNumber: a.accession_number || undefined,
+    ...rightsOf(a),
     description: a.description || undefined,
   };
 }

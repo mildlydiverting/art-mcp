@@ -110,7 +110,7 @@ function artistOf(o: TepapaObject): string | undefined {
   // A great deal of taonga is unattributed and catalogued as "Unknown"; an
   // absent artist reads better than an artist literally named Unknown.
   const named = names.filter((n) => n.toLowerCase() !== "unknown");
-  return named.length ? [...new Set(named)].join(", ") : undefined;
+  return named.length ? [...new Set(named)].join("; ") : undefined;
 }
 
 function dateOf(o: TepapaObject): string | undefined {
@@ -147,6 +147,7 @@ function toCompact(o: TepapaObject): Artwork {
     imageUrl: image?.previewUrl ?? image?.thumbnailUrl,
     thumbnailUrl: image?.thumbnailUrl ?? image?.previewUrl,
     museumUrl: id ? `${ITEM_PAGE}/${encodeURIComponent(id)}` : undefined,
+    licenseName: image?.rights?.title || undefined,
   };
 }
 
@@ -160,13 +161,15 @@ function toDetail(o: TepapaObject): ArtworkDetail {
     department: o.collectionLabel || o.collection,
     culture: labels(o.isTypeOf),
     originPlace: placeOf(o),
-    creditLine: o.creditLine || o.identifier || undefined,
+    creditLine: o.creditLine || undefined,
+    accessionNumber: o.identifier || undefined,
     // "All Rights Reserved" is the common case here, including for images this
     // server can still fetch. Never infer reuse rights from a successful fetch.
     isPublicDomain: rights?.title
       ? /no known copyright|public domain/i.test(rights.title)
       : undefined,
     license: rights?.title || undefined,
+    licenseUrl: rights?.title ? "https://www.tepapa.govt.nz/copyright-and-terms-use" : undefined,
     description: plain(o.description) ?? plain(o.caption),
   };
 }

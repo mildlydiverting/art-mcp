@@ -201,7 +201,10 @@ function toDetail(record: MdsRecord, id: string): ArtworkDetail {
     department: clean(record["@admin"]?.data_source?.organisation),
     originPlace: joined(valuesOf(units, "object_production_place")),
     creditLine: creditOf(record, id),
+    // No licenseName: MDS states rights for the record, never for the image.
     license: licenseOf(s),
+    accessionNumber: first(valuesOf(units, "object_number")),
+    institution: clean(record["@admin"]?.data_source?.organisation),
     description: description && truncate(description, DESCRIPTION_LIMIT),
   };
 }

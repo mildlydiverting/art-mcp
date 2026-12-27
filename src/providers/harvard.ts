@@ -1,4 +1,5 @@
 import { getJson } from "../lib/http.js";
+import { invertedName } from "../lib/citation.js";
 import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 
 const BASE = "https://api.harvardartmuseums.org";
@@ -11,7 +12,9 @@ interface HarvardObject {
   objectid: number;
   title: string;
   /** `displayname` keeps the attribution: "After Peter Paul Rubens". */
-  people?: { name: string; displayname?: string; role: string }[];
+  people?: { name: string; displayname?: string; prefix?: string | null; alphasort?: string; role: string }[];
+  objectnumber?: string;
+  copyright?: string | null;
   dated?: string;
   primaryimageurl?: string;
   url?: string;
@@ -28,8 +31,14 @@ interface HarvardSearchResponse {
   records: HarvardObject[];
 }
 
+/** The API gives no licence, only a copyright notice on some works. */
+const TERMS = "https://harvardartmuseums.org/licensing";
+
+const makerOf = (o: HarvardObject) =>
+  o.people?.find((p) => p.role === "Artist") ?? o.people?.[0];
+
 function toCompact(o: HarvardObject): Artwork {
-  const maker = o.people?.find((p) => p.role === "Artist") ?? o.people?.[0];
+  const maker = makerOf(o);
   return {
     source: "harvard",
     id: String(o.objectid),
@@ -39,12 +48,19 @@ function toCompact(o: HarvardObject): Artwork {
     imageUrl: o.primaryimageurl || undefined,
     thumbnailUrl: o.primaryimageurl || undefined,
     museumUrl: o.url || undefined,
+    licenseName: o.copyright?.trim() || "Harvard Art Museums terms of use",
   };
 }
 
 function toDetail(o: HarvardObject): ArtworkDetail {
+  const maker = makerOf(o);
+  const name = maker?.displayname || maker?.name;
   return {
     ...toCompact(o),
+    makers: name ? [{ name, ...(maker?.prefix ? {} : invertedName(maker?.alphasort)) }] : [],
+    accessionNumber: o.objectnumber || undefined,
+    license: `${o.copyright?.trim() ? `${o.copyright.trim()}. ` : ""}Personal, non-commercial use, with credit. See ${TERMS}`,
+    licenseUrl: TERMS,
     medium: o.medium || undefined,
     dimensions: o.dimensions || undefined,
     department: o.department || undefined,

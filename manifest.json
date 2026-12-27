@@ -2,9 +2,9 @@
   "manifest_version": "0.3",
   "name": "art-mcp",
   "display_name": "Art MCP",
-  "version": "0.3.0",
+  "version": "0.3.2",
   "description": "Search museum collections and view artwork images, metadata, licences and credit lines.",
-  "long_description": "Search twenty-two museum and archive sources, and see the images in your conversation.\n\n**Try asking**\n\n- Search the Met for Van Gogh and show me an image\n- Find Hokusai prints in every museum\n- What can you tell me about this work, and can I reuse the image?\n\n**Works straight away, no key needed**\n\n- **UK:** the National Gallery, the V&A, Wellcome Collection\n- **Europe:** the Rijksmuseum, SMK (National Gallery of Denmark)\n- **US:** the Met, the Art Institute of Chicago, Cleveland, the Whitney, the Getty, Princeton, RISD (no images)\n- **Japan:** Japan Search\n- **Worldwide:** Wikidata and Wikimedia Commons\n\n**With a free key**\n\n- Harvard Art Museums\n- Smithsonian Open Access\n- Te Papa (New Zealand)\n- Europeana\n- Paris Musées\n- Museum Data Service (UK)\n\n**Good to know**\n\n- Artist names, titles, cultures and periods work best. It matches the museums' own catalogue words.\n- Full records include the museum's licence and credit line, where art-mcp can read them. Check the museum's page before you reuse an image.\n- It collects nothing about you. Your searches go straight to the museums.\n\nKim Plowright's fork of art-mcp by Lucas Gonçalves.",
+  "long_description": "Search twenty-two museum and archive sources, and see the images in your conversation.\n**Try asking**\n- Search the Met for Van Gogh and show me an image\n- Find Hokusai prints in every museum\n- What can you tell me about this work, and can I reuse the image?\n**Works straight away, no key needed**\n- **UK:** the National Gallery, the V&A, Wellcome Collection\n- **Europe:** the Rijksmuseum, SMK (National Gallery of Denmark)\n- **US:** the Met, the Art Institute of Chicago, Cleveland, the Whitney, the Getty, Princeton, RISD (no images)\n- **Japan:** Japan Search\n- **Worldwide:** Wikidata and Wikimedia Commons\n**With a free key**\n- Harvard Art Museums\n- Smithsonian Open Access\n- Te Papa (New Zealand)\n- Europeana\n- Paris Musées\n- Museum Data Service (UK)\n**Good to know**\n- Artist names, titles, cultures and periods work best. It matches the museums' own catalogue words.\n- Full records include the museum's licence and credit line, where art-mcp can read them. Check the museum's page before you reuse an image.\n- It collects nothing about you. Your searches go straight to the museums.\nKim Plowright's fork of art-mcp by Lucas Gonçalves.",
   "author": {
     "name": "Kim Plowright",
     "email": "kim@mildlydiverting.com",
@@ -57,6 +57,10 @@
     {
       "name": "get_artwork",
       "description": "Full catalogue details for one artwork: medium, dimensions, culture, credit line, and the museum's own licence wording."
+    },
+    {
+      "name": "format_citation",
+      "description": "A citation to copy and paste: artist, date, title, source and licence; the museum's credit line; a house Markdown style; BibTeX; or CSL-JSON."
     },
     {
       "name": "get_artwork_image",
