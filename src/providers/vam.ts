@@ -12,6 +12,8 @@ const ITEM_PAGE = "https://collections.vam.ac.uk/item";
 const LICENSE = "V&A API Terms — personal and educational use";
 const LICENSE_NAME = "V&A terms and conditions";
 const LICENSE_URL = "https://www.vam.ac.uk/info/va-websites-terms-conditions/";
+// Sections 3 and 5 of the terms: "All images must be credited as follows".
+const IMAGE_CREDIT = "© Victoria and Albert Museum, London";
 
 // --- Search shapes (only the parts we read) ----------------------------------
 
@@ -146,6 +148,7 @@ function toCompact(r: VamSearchRecord): Artwork {
 
 function toDetail(record: VamRecord): ArtworkDetail {
   const place = record.placesOfOrigin?.[0]?.place?.text;
+  const images = imagesFrom(record.images?.[0]);
   return {
     source: "vam",
     id: record.systemNumber,
@@ -153,7 +156,7 @@ function toDetail(record: VamRecord): ArtworkDetail {
     artist: artistOf(record),
     date: record.productionDates?.[0]?.date?.text || undefined,
     // The detail record carries image *ids*, not URLs — build them ourselves.
-    ...imagesFrom(record.images?.[0]),
+    ...images,
     museumUrl: itemPage(record.systemNumber),
     medium: record.materialsAndTechniques || undefined,
     dimensions: dimensionsOf(record),
@@ -164,6 +167,7 @@ function toDetail(record: VamRecord): ArtworkDetail {
     license: LICENSE,
     licenseName: LICENSE_NAME,
     licenseUrl: LICENSE_URL,
+    imageCredit: images.imageUrl ? IMAGE_CREDIT : undefined,
     accessionNumber: record.accessionNumber || undefined,
     description:
       record.summaryDescription ||

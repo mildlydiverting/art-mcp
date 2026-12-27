@@ -282,6 +282,8 @@ function toDetail(o: Oeuvre, id: string): ArtworkDetail {
     dimensions: clean(o.fieldCartelDimension),
     department: clean(museum?.fieldMuseeTitreCourt) ?? clean(museum?.name),
     creditLine: clean(o.fieldCartelModeAcquisition),
+    // Terms, 1.3.1: name Paris Musees as the source, with a link to its site.
+    imageCredit: free ? "Source: Paris Musées, https://www.parismuseescollections.paris.fr/." : undefined,
     isPublicDomain: Boolean(free),
     institution: clean(museum?.name) ?? clean(museum?.fieldMuseeTitreCourt) ?? "Paris Musées",
     // One of the fourteen, Hauteville House, is in Guernsey.

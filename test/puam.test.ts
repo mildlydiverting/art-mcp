@@ -155,6 +155,7 @@ describe("PUAM detail", () => {
     assert.equal(d.medium, "Pastel with charcoal");
     assert.equal(d.department, "Prints and Drawings");
     assert.equal(d.creditLine, "Bequest of Henry K. Dick, Class of 1909");
+    assert.equal(d.imageCredit, "Image courtesy of the Princeton University Art Museum.");
     assert.equal(d.originPlace, undefined);
     assert.equal(d.culture, undefined);
   });
@@ -181,6 +182,7 @@ describe("PUAM detail", () => {
 
   it("withholds every image when the museum marks no web use", async () => {
     const d = await mod.puamProvider.getArtwork("2");
+    assert.equal(d.imageCredit, undefined);
     assert.equal(d.imageUrl, undefined);
     assert.equal(d.thumbnailUrl, undefined);
     assert.equal(d.fullImageUrl, undefined);

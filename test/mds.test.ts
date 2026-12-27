@@ -143,7 +143,7 @@ describe("MDS detail", () => {
     const d = await mod.mdsProvider.getArtwork(VAM_PID);
     assert.equal(
       d.creditLine,
-      `Presented by Art Fund. Data courtesy of Victoria and Albert Museum via museumdata.uk (https://museumdata.uk/objects/${VAM_PID})`,
+      `Presented by Art Fund. Data courtesy of Victoria and Albert Museum via museumdata.uk (https://museumdata.uk/objects/${VAM_PID}). Record data licensed under CC BY-NC`,
     );
     assert.match(d.license ?? "", /^Record data: CC BY-NC \(https:.*Image rights: not stated/);
     assert.equal(d.isPublicDomain, undefined);

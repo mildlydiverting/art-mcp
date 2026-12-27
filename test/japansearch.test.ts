@@ -39,6 +39,7 @@ describe("Japan Search", () => {
     assert.equal(work.artist, "Katsushika Hokusai (1760–1849)");
     assert.equal(work.creditLine, "Gift of Mr. Tokugawa Muneyoshi");
     assert.equal(work.institution, "Tokyo National Museum");
+    assert.equal(work.imageCredit, "Retrieved from Japan Search (https://jpsearch.go.jp/).");
     assert.equal(work.title, "Manga of Hokusai");
     assert.equal(work.titleOriginal, "北斎漫画");
     assert.equal(work.language, undefined);
@@ -46,6 +47,10 @@ describe("Japan Search", () => {
       cite(work, "tasl"),
       "Katsushika Hokusai (1878 (Meiji 11)) _Manga of Hokusai_ - [Tokyo National Museum](https://colbase.nich.go.jp/collection_items/tnm/QB-2356), CC BY",
     );
+  });
+  it("names the database when the record gives one", async () => {
+    const work = await detail({ ...MANGA, database: "ColBase" });
+    assert.equal(work.imageCredit, "Database: ColBase. Retrieved from Japan Search (https://jpsearch.go.jp/).");
   });
   it("keeps Japanese-only records in Japanese, and shows no provider codes", async () => {
     const work = await detail({

@@ -150,6 +150,11 @@ function toDetail(item: JpsItem): ArtworkDetail {
     culture: joined(c.subject),
     originPlace: joined(c.spatial),
     creditLine: donor ?? nameOf(c.provider),
+    // Its policy asks (as goodwill, not a condition) to name the database and
+    // say the data came from Japan Search: https://jpsearch.go.jp/en/policy
+    imageCredit: [c.database && `Database: ${c.database}`, "Retrieved from Japan Search (https://jpsearch.go.jp/)."]
+      .filter(Boolean)
+      .join(". "),
     isPublicDomain: code ? PUBLIC_DOMAIN.has(code) : undefined,
     license: licenseOf(code),
     // The other codes do not say which version of the licence applies.

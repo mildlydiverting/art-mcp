@@ -74,6 +74,17 @@ function toCompact(a: ArticArtwork): Artwork {
   };
 }
 
+/**
+ * The caption the museum requests with reproductions:
+ * "Artist. Title, Date. The Art Institute of Chicago."
+ * https://www.artic.edu/image-licensing
+ */
+function captionOf(a: ArticArtwork): string {
+  const artist = (a.artist_display ?? "").split("\n")[0].trim();
+  const titled = [a.title || "Untitled", a.date_display].filter(Boolean).join(", ");
+  return [artist, titled].filter(Boolean).join(". ") + ". The Art Institute of Chicago.";
+}
+
 function toDetail(a: ArticArtwork): ArtworkDetail {
   return {
     ...toCompact(a),
@@ -84,6 +95,7 @@ function toDetail(a: ArticArtwork): ArtworkDetail {
     creditLine: a.credit_line || undefined,
     isPublicDomain: a.is_public_domain,
     accessionNumber: a.main_reference_number || undefined,
+    imageCredit: a.image_id ? captionOf(a) : undefined,
     ...rightsOf(a),
   };
 }

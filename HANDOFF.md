@@ -1,6 +1,6 @@
 # Handover
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 **2026-12-26:** the whole branch chain up to `add-mds` is now merged into `main`. Start new
 work from `main`. What to build next: `PLAN-art-mcp-development.md` in the dev notes.
@@ -316,9 +316,15 @@ the rest one commit per provider. Build on its own branch from `main`.
 The plan, with a checklist, is in Kim's vault: `art-mcp-notes/PLAN-art-mcp-development.md`.
 As of 2026-12-27 (version 0.3.3), in order:
 
-1. **Each museum's preferred credit wording.** Look up what each source asks for, link it
-   in `RIGHTS.md`, and set `imageCredit` or `creditLine` in the provider. Getty is done.
-   Use only official pages. Where a museum gives none, leave ours as it is.
+1. **Each museum's preferred credit wording.** Done on `feat/credit-wording` (0.3.4, waiting
+   for Kim to try the bundle, then merge): `imageCredit` now set for V&A, Princeton, Chicago
+   (the caption it requests), Paris Musées and Japan Search; Museum Data Service's credit now
+   ends with the record-data licence. Wording and page links are in the "Credit wording"
+   section of `RIGHTS.md`. **Still to check on the page:** Cleveland (its FAQ answer did not
+   load), Wikidata/Commons (page did not load), Te Papa (asks for the item's `caption` and a
+   link back; not used yet). Wording was read through a page-summary tool, so confirm the
+   marked (†) lines. The test runner's esbuild is a Mac build: tests were run by compiling
+   with `tsc` and `node --test` (104 pass); Kim should run `npm test` on the Mac.
 2. **Harvard, APA and Chicago citations**, through Citation.js 0.9 and the official `.csl`
    files in `~/Development/md-books-mcp/csl` (ask Kim for folder access). Feed them the
    CSL-JSON that `toCsl()` already makes. `npm install` must be run by Kim.

@@ -165,6 +165,8 @@ function toDetail(o: PuamObject): ArtworkDetail {
     originPlace: clean(place),
     creditLine: [clean(o.creditline), clean(o.creditlinerepro)].filter(Boolean).join(" — ") || undefined,
     license: LICENSE,
+    // https://artmuseum.princeton.edu/collections/image-use-and-access
+    imageCredit: base ? "Image courtesy of the Princeton University Art Museum." : undefined,
     accessionNumber: clean(o.objectnumber),
     // "Edgar Degas, 1834–1917; born and died Paris, France"
     makers: compact.artist && !/^unknown/i.test(compact.artist)

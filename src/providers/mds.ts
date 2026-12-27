@@ -170,7 +170,14 @@ function licenseOf(s: MdsSummary): string {
 function creditOf(record: MdsRecord, id: string): string {
   const museum = clean(record["@admin"]?.data_source?.organisation) ?? "the contributing museum";
   const own = first(record.summary?.credit_line);
-  return [own, `Data courtesy of ${museum} via museumdata.uk (${RECORD_PAGE}${id})`]
+  // The terms' example ends "Licensed under [licence]". That licence covers the
+  // record's data only, so say so.
+  const licence = first(record.summary?.data_use_licence);
+  return [
+    own,
+    `Data courtesy of ${museum} via museumdata.uk (${RECORD_PAGE}${id})`,
+    licence && `Record data licensed under ${licence}`,
+  ]
     .filter(Boolean)
     .join(". ");
 }
