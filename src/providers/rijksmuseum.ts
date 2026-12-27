@@ -160,7 +160,9 @@ function museumUrlOf(o: LinkedArtObject): string | undefined {
         isClassified(carrier, AAT.htmlPage)
       ) {
         const url = carrier.access_point?.[0]?.id;
-        if (url) return url;
+        // Records link the Dutch page. The same address under /en/ is the English
+        // one, which also shows works that have only a Dutch title.
+        if (url) return url.replace("rijksmuseum.nl/nl/collectie/", "rijksmuseum.nl/en/collection/");
       }
     }
   }

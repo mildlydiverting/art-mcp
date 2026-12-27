@@ -75,6 +75,10 @@ describe("tasl: author, date, title, source, licence", () => {
 describe("credit", () => {
   it("adds the museum and number only when the museum's line lacks them", () => {
     assert.equal(cite(IRISES, "credit"), "The J. Paul Getty Museum, Los Angeles (90.PA.20)");
+    assert.equal(
+      cite({ ...IRISES, imageCredit: "Digital image courtesy of X." }, "credit"),
+      "The J. Paul Getty Museum, Los Angeles (90.PA.20). Digital image courtesy of X.",
+    );
     assert.equal(cite(STYLE_OF, "credit"), "The Metropolitan Museum of Art, New York, Bequest of Lillian S. Timken, 1959, 60.71.14");
   });
 });
@@ -98,6 +102,9 @@ describe("csl-json and bibtex", () => {
     assert.deepEqual(invertedName("Gogh, Vincent van"), { family: "Gogh", given: "Vincent van" });
     assert.deepEqual(invertedName("Rembrandt"), {});
   });
+  it("keeps the credit and rights in the note", () => {
+    assert.equal(toCsl(STYLE_OF, TODAY).note, `Credit: ${cite(STYLE_OF, "credit")}. Rights: not stated`);
+  });
   it("reads plain dates and keeps the museum's words for the rest", () => {
     assert.deepEqual(cslDate("1889"), { "date-parts": [[1889]] });
     assert.deepEqual(cslDate("about 1661"), { "date-parts": [[1661]], circa: true });
@@ -115,7 +122,7 @@ describe("csl-json and bibtex", () => {
         "  title = {{Cod \\& Chips 50\\%}},",
         "  year = {1635-1690},",
         "  howpublished = {oil on panel; 10 × 20 cm},",
-        "  note = {SMK, National Gallery of Denmark, Copenhagen. Rights: CC BY 4.0},",
+        "  note = {Credit: SMK, National Gallery of Denmark, Copenhagen. Rights: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)},",
         "  url = {https://open.smk.dk/artwork/image/KMS321},",
         "  urldate = {2026-12-27}",
         "}",

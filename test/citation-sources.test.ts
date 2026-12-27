@@ -45,6 +45,13 @@ const rijks = (rights: string) => ({
       text("oil on panel", "300435429", EN),
     ],
     shows: [{ id: "https://id.rijksmuseum.nl/202106038" }],
+    subject_of: [
+      {
+        digitally_carried_by: [
+          { format: "text/html", access_point: [{ id: "https://www.rijksmuseum.nl/nl/collectie/object/SK-A-1935--d27d" }] },
+        ],
+      },
+    ],
   },
   "/202106038": {
     digitally_shown_by: [{ id: "https://id.rijksmuseum.nl/5006" }],
@@ -61,6 +68,7 @@ describe("Rijksmuseum", () => {
     assert.equal(work.accessionNumber, "SK-A-1935");
     assert.equal(work.medium, "oil on panel");
     assert.equal(cite(work, "credit"), "Rijksmuseum, Amsterdam, Purchased with the support of the Vereniging Rembrandt, SK-A-1935");
+    assert.equal(work.museumUrl, "https://www.rijksmuseum.nl/en/collection/object/SK-A-1935--d27d");
     assert.match(work.imageUrl ?? "", /hodeb\/full\/843,/);
   });
   it("says so when the work is in copyright", async () => {
@@ -83,5 +91,32 @@ describe("The Met", () => {
   it("passes on a copyright notice", async () => {
     const work = await met({ artistDisplayName: "A", isPublicDomain: false, rightsAndReproduction: "© 2026 Estate of A" });
     assert.equal(work.licenseName, "© 2026 Estate of A");
+  });
+});
+
+describe("Getty", () => {
+  const ID = "c88b3df0-de91-4f5b-a9ef-7b2b9a6d8abb";
+  const getty = (statement: object) =>
+    detail("getty", ID, {
+      [ID]: {
+        type: "HumanMadeObject",
+        _label: "Irises (90.PA.20)",
+        referred_to_by: [
+          { type: "LinguisticObject", classified_as: [aat("300055547"), aat("300435434")], ...statement },
+        ],
+      },
+    });
+  it("names the image's licence, and adds the credit Getty asks for", async () => {
+    const work = await getty({ content: "No Copyright", id: "http://creativecommons.org/publicdomain/zero/1.0/" });
+    assert.equal(work.licenseName, "CC0 1.0");
+    assert.equal(work.licenseUrl, "https://creativecommons.org/publicdomain/zero/1.0/");
+    assert.equal(work.license, "No Copyright. Image: CC0 1.0");
+    assert.equal(work.isPublicDomain, true);
+    assert.match(cite(work, "credit"), /\. Digital image courtesy of Getty's Open Content Program\.$/);
+  });
+  it("does not claim Open Content for a work in copyright", async () => {
+    const work = await getty({ content: "In Copyright", id: "https://rightsstatements.org/vocab/InC/1.0/" });
+    assert.equal(work.licenseName, "In Copyright");
+    assert.equal(work.imageCredit, undefined);
   });
 });

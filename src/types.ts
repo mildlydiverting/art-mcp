@@ -78,6 +78,8 @@ export interface ArtworkDetail extends Artwork {
   /** Where the object was made, when the source distinguishes it from culture. */
   originPlace?: string;
   creditLine?: string;
+  /** Extra wording the museum asks for when its image is used. */
+  imageCredit?: string;
   isPublicDomain?: boolean;
   /**
    * Rights in the source's own terms, e.g. "CC0", "CC BY-NC-SA". Many

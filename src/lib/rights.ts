@@ -34,7 +34,8 @@ const STATEMENTS: Record<string, string> = {
 /** Read a Creative Commons or RightsStatements.org URI. */
 export function rightsFromUri(uri: string | undefined): Rights {
   if (!uri) return {};
-  const licenseUrl = uri;
+  // Records often give the old http address; the https one is canonical.
+  const licenseUrl = uri.replace(/^http:(?=\/\/(creativecommons|rightsstatements)\.org)/, "https:");
   const cc = uri.match(/creativecommons\.org\/licenses\/([a-z-]+)\/([\d.]+)/i);
   if (cc) {
     return { licenseName: `CC ${cc[1].toUpperCase()} ${cc[2]}`, licenseUrl, isPublicDomain: false };

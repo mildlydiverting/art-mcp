@@ -92,18 +92,23 @@ function tasl(work: ArtworkDetail): string {
   return `${escape(names)}${dated(work)} _${escape(tidy(work.title) ?? "Untitled")}_ - ${source}, ${licence}`;
 }
 
-/** The museum's own credit, with its name and object number added if missing. */
+/**
+ * The museum's own credit, with its name and object number added if missing,
+ * then any wording it asks for when the image is used.
+ */
 function credit(work: ArtworkDetail): string {
   const { name, location } = holderOf(work);
   const own = tidy(work.creditLine);
   const has = (text: string) => own?.toLowerCase().includes(text.toLowerCase().replace(/^the /, ""));
-  return [
+  const line = [
     has(name) ? undefined : [name, location].filter(Boolean).join(", "),
     own,
     work.accessionNumber && !has(work.accessionNumber) ? work.accessionNumber : undefined,
   ]
     .filter(Boolean)
     .join(", ");
+  const image = tidy(work.imageCredit);
+  return image ? `${line.replace(/\.$/, "")}. ${image}` : line;
 }
 
 const DAY = (date: Date) =>
@@ -147,6 +152,12 @@ export function cslDate(display: string | undefined): object | undefined {
   };
 }
 
+/** The credit and rights, which neither machine format has a field for. */
+function noteOf(work: ArtworkDetail): string {
+  const url = work.licenseName && work.licenseUrl ? ` (${work.licenseUrl})` : "";
+  return `Credit: ${credit(work).replace(/\.$/, "")}. Rights: ${work.licenseName ?? "not stated"}${url}`;
+}
+
 /** One CSL-JSON item. Every other style can be made from this. */
 export function toCsl(work: ArtworkDetail, today: Date): Record<string, unknown> {
   const { name, location } = holderOf(work);
@@ -165,9 +176,7 @@ export function toCsl(work: ArtworkDetail, today: Date): Record<string, unknown>
     archive_location: work.accessionNumber,
     URL: work.museumUrl,
     accessed: { "date-parts": [[today.getFullYear(), today.getMonth() + 1, today.getDate()]] },
-    note: [`Rights: ${work.licenseName ?? "not stated"}`, work.licenseName && work.licenseUrl]
-      .filter(Boolean)
-      .join(" "),
+    note: noteOf(work),
   };
   return Object.fromEntries(
     Object.entries(entries).filter(([, v]) => v !== undefined && !(Array.isArray(v) && !v.length)),
@@ -183,7 +192,6 @@ const tex = (text: string) => text.replace(/[\\{}$&#%_~^]/g, (c) => TEX[c] ?? `\
 
 function bibtex(work: ArtworkDetail, today: Date): string {
   const makers = makersOf(work);
-  const { name, location } = holderOf(work);
   const slug = (text: string) =>
     text.normalize("NFKD").replace(/[^a-z0-9]/gi, "").toLowerCase();
   const first = makers[0]?.family ?? makers[0]?.name ?? "";
@@ -195,7 +203,7 @@ function bibtex(work: ArtworkDetail, today: Date): string {
     ["title", `{${tex(tidy(work.title) ?? "Untitled")}}`],
     ["year", tex(tidy(work.date) ?? "")],
     ["howpublished", tex([work.medium, work.dimensions].flatMap((v) => tidy(v) ?? []).join("; "))],
-    ["note", tex([[name, location].filter(Boolean).join(", "), work.accessionNumber, `Rights: ${work.licenseName ?? "not stated"}`].filter(Boolean).join(". "))],
+    ["note", tex(noteOf(work))],
     ["url", work.museumUrl],
     ["urldate", `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`],
   ];
