@@ -170,6 +170,10 @@ function toDetail(o: TepapaObject): ArtworkDetail {
       : undefined,
     license: rights?.title || undefined,
     licenseUrl: rights?.title ? "https://www.tepapa.govt.nz/copyright-and-terms-use" : undefined,
+    // Te Papa asks, as best practice and not as a term, that its caption is shown
+    // with its images: https://tepapa.govt.nz/api-terms-of-use
+    // What the caption holds is not documented; check a live record.
+    imageCredit: representation(o) ? plain(o.caption) : undefined,
     description: plain(o.description) ?? plain(o.caption),
   };
 }

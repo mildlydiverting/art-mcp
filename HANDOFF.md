@@ -321,10 +321,20 @@ As of 2026-12-27 (version 0.3.3), in order:
    (the caption it requests), Paris Musées and Japan Search; Museum Data Service's credit now
    ends with the record-data licence. Wording and page links are in the "Credit wording"
    section of `RIGHTS.md`. **Still to check on the page:** Cleveland (its FAQ answer did not
-   load), Wikidata/Commons (page did not load), Te Papa (asks for the item's `caption` and a
-   link back; not used yet). Wording was read through a page-summary tool, so confirm the
+   load), Wikidata/Commons (page did not load). Te Papa: `imageCredit` is the item's `caption`
+   (it asks for this as best practice); what the caption holds is undocumented, so check one
+   live record. Wording was read through a page-summary tool, so confirm the
    marked (†) lines. The test runner's esbuild is a Mac build: tests were run by compiling
    with `tsc` and `node --test` (104 pass); Kim should run `npm test` on the Mac.
+**Needs Kim** (also in the plan note, section 1):
+
+- [ ] Run `npm test` on the Mac, then try the 0.3.4 bundle in Claude Desktop and merge.
+- [ ] Te Papa: look at one live record's `caption`. If it repeats the credit line or runs long, remove the line in `tepapa.ts`.
+- [ ] Cleveland: read the answer to "Do open access artworks require citations?" on its open access page.
+- [ ] Wikidata and Commons: read the Commons reuse page (it did not load).
+- [ ] Check the † lines in `RIGHTS.md` (Paris Musées section 1.3.1.a, Te Papa website wording) on the pages.
+- [ ] Decide where Chicago's requested caption goes: after the donor line (now) or first.
+
 2. **Harvard, APA and Chicago citations**, through Citation.js 0.9 and the official `.csl`
    files in `~/Development/md-books-mcp/csl` (ask Kim for folder access). Feed them the
    CSL-JSON that `toCsl()` already makes. `npm install` must be run by Kim.

@@ -10,6 +10,7 @@ const realFetch = globalThis.fetch;
 afterEach(() => {
   globalThis.fetch = realFetch;
   delete process.env.PARISMUSEES_API_KEY;
+  delete process.env.TEPAPA_API_KEY;
 });
 
 async function detail(source: Source, id: string, answer: unknown) {
@@ -81,6 +82,20 @@ describe("Paris Musées", () => {
   it("asks for nothing when no free image is shown", async () => {
     process.env.PARISMUSEES_API_KEY = "test-key-0123456789";
     const work = await detail("parismusees", "226737", node(false));
+    assert.equal(work.imageCredit, undefined);
+  });
+});
+
+describe("Te Papa", () => {
+  const object = { id: "1", title: "Cat", caption: "<i>Cat</i>, 1940. Gift of X", hasRepresentation: [{ thumbnailUrl: "https://example.org/t.jpg" }] };
+  it("shows the museum's caption with an image, as it asks", async () => {
+    process.env.TEPAPA_API_KEY = "test-key-0123456789";
+    const work = await detail("tepapa", "1", object);
+    assert.equal(work.imageCredit, "Cat , 1940. Gift of X");
+  });
+  it("adds nothing when there is no image", async () => {
+    process.env.TEPAPA_API_KEY = "test-key-0123456789";
+    const work = await detail("tepapa", "1", { ...object, hasRepresentation: [] });
     assert.equal(work.imageCredit, undefined);
   });
 });

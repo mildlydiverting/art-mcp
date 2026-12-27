@@ -65,7 +65,7 @@ before relying on any of it.
 | **`wikidata`** | Not yet checked: the Commons reuse page would not load | [Reusing Commons content](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia) | Nothing |
 | **`harvard`** | Personal, non-commercial use: "Harvard Art Museums" and the image URL, as a courtesy. Licensed use: the wording in the permission | [Licensing](https://harvardartmuseums.org/licensing) | Nothing |
 | **`smithsonian`** | CC0: none required; a short caption (title, author, source, licence, link) is suggested. Other content: cite author and source, link to the site, keep any notices | [Open Access FAQ](https://www.si.edu/openaccess/faq), [Terms of use](https://www.si.edu/termsofuse) | Nothing |
-| **`tepapa`** | Images: show the item's caption and link to its page, as best practice. Data: credit optional. Website content: cite the site and date † | [API terms of use](https://tepapa.govt.nz/api-terms-of-use), [copyright](https://www.tepapa.govt.nz/copyright-and-terms-use) | Nothing yet |
+| **`tepapa`** | Images: show the item's caption and link to its page, as best practice. Data: credit optional. Website content: cite the site and date † | [API terms of use](https://tepapa.govt.nz/api-terms-of-use), [copyright](https://www.tepapa.govt.nz/copyright-and-terms-use) | The item's `caption`, when an image is shown. Its contents are not documented and not yet checked on a live record |
 | **`europeana`**, **`europeana-archives`** | Metadata: attribute the data providers "whenever possible". Items: follow the rights shown with each | [Terms of use](https://europeana.eu/en/rights/terms-of-use) | "<provider>, via Europeana" (already there) |
 | **`parismusees`** | Name the work, its author, "Paris Musées" and the museum, and link to Paris Musées. Opening words of the CC0 clause are cut off on the page † | [Terms of use](https://www.parismuseescollections.paris.fr/conditions-generales-d-utilisation) (section 1.3.1) | "Source: Paris Musées" and its link, when a free image is shown |
 | **`mds`** | Credit the museum and Museum Data Service. Its example: "Data courtesy of [Museum] via museumdata.uk. Licensed under [licence]" | [Search API terms](https://museumdata.uk/using-data/search-api-terms-and-fair-use-guidance/) | That wording, with "Record data licensed under", since the licence does not cover the image |
@@ -74,7 +74,7 @@ before relying on any of it.
 
 - `wikidata` reports the artwork's copyright status, not the licence of the photograph.
 - `mds` and `puam` give no rights for individual images, so their citations say "Rights not stated".
-- `cleveland`, `wikidata` and `tepapa` still need their credit wording checked on the page (see **†** above).
+- `cleveland` and `wikidata` still need their credit wording checked on the page, and `tepapa`'s caption needs checking on a live record (see **†** above).
 
 ## Keeping this up to date
 
