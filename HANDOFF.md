@@ -14,7 +14,10 @@ is remote `upstream`.
 ## Layout
 
 - `src/providers/*.ts`: one file per museum source. `index.ts` lists them all.
-- `src/lib/`: shared helpers (HTTP, images, IIIF, concurrency).
+- `src/lib/`: shared helpers (HTTP, throttle, images, IIIF, concurrency). All museum
+  requests must go through `http.ts`, which queues them per server (`throttle.ts`).
+  For a new source, check its published limit and add it there if the default
+  (3 at once, 5 a second) does not suit.
 - `src/scripts/smoke.ts`: live smoke test. Run with `npm run smoke`.
 - `manifest.json` + `scripts/build-mcpb.mjs`: the Claude Desktop bundle.
   `npm run build:mcpb` writes `art-mcp.mcpb` (git-ignored; attach it to a
