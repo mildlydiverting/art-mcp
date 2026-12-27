@@ -75,7 +75,7 @@ server.registerTool(
       "- Latin American art, and anywhere else with no museum API → 'wikidata'\n\n" +
       "Source-specific quirks worth knowing:\n" +
       "- 'smithsonian' accepts field filters in the query, so `unit_code:NMAfA` or `unit_code:FSG` (Asian art) narrows 21 museums to one. Write it as a plain AND term — 'Nasca AND unit_code:NMAI' — and do not parenthesise it, which makes the filter silently drop. Note that `unit_code:NMAI` returns metadata but essentially never images, so use it to find and read about Indigenous American works, not to display them.\n" +
-      "- 'japansearch' catalogs in Japanese and has no English titles — query it in Japanese ('北斎', '浮世絵') for good recall, and expect titles to come back in Japanese with a `language` field marking them; that is correct output, not a failure.\n" +
+      "- 'japansearch' catalogs in Japanese, with few English titles — query it in Japanese ('北斎', '浮世絵') for good recall, and expect most titles to come back in Japanese with a `language` field marking them; that is correct output, not a failure.\n" +
       "- 'tepapa' images are mostly 'All Rights Reserved' under Te Papa's cultural protocols for taonga Māori. They can still be fetched and viewed, but check `license` from get_artwork before suggesting a work can be reused.",
     inputSchema: {
       query: z

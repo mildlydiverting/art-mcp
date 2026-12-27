@@ -4,8 +4,8 @@ import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 
 // Japan Search is the National Diet Library's cross-sector aggregator: national
 // museums, university archives, libraries and prefectural collections behind one
-// index. Records are Japanese-language — there are no English titles to fall
-// back on, so queries land best in Japanese ("北斎" rather than "Hokusai").
+// index. Records are mostly in Japanese only (some museums add English titles),
+// so queries land best in Japanese ("北斎" rather than "Hokusai").
 const BASE = "https://jpsearch.go.jp/api/item";
 const SEARCH = `${BASE}/search/jps-cross`;
 
@@ -36,6 +36,8 @@ const PUBLIC_DOMAIN = new Set(["cc0", "pdm"]);
 interface JpsCommon {
   title?: string;
   titleYomi?: string;
+  /** Given by some museums, e.g. the national museums' ColBase. */
+  titleEn?: string;
   contributor?: string[];
   temporal?: string[];
   thumbnailUrl?: string[];
@@ -43,12 +45,15 @@ interface JpsCommon {
   /** A IIIF *manifest* URL, not an image — never hand this to fetchImage. */
   iiifUrl?: string;
   linkUrl?: string;
+  /** Usually a code such as "tnm", not a name. */
   provider?: string;
   providerUrl?: string;
   database?: string;
   contentsRightsType?: string;
   contentsType?: string;
-  description?: string[];
+  /** A string, sometimes with HTML in it. */
+  description?: string;
+  descriptionEn?: string;
   spatial?: string[];
   subject?: string[];
   type?: string[];
@@ -67,10 +72,45 @@ function first(list: string[] | undefined): string | undefined {
   return list?.find((v) => Boolean(v)) || undefined;
 }
 
-function joined(list: string[] | undefined, separator = ", "): string | undefined {
+function joined(list: string[] | undefined): string | undefined {
   const values = (list ?? []).filter(Boolean);
-  return values.length ? [...new Set(values)].join(separator) : undefined;
+  return values.length ? [...new Set(values)].join(", ") : undefined;
 }
+
+const DONOR = /寄贈|寄託|^Gift of |^Bequest of /i;
+const HOLDER = /(博物館|美術館|教育委員会|Museum|Museum of Art)$/;
+
+/**
+ * `contributor` mixes makers with donors and the museum, sometimes in two
+ * languages: ["葛飾北斎筆", "By Katsushika Hokusai (1760–1849)", "徳川宗敬氏寄贈",
+ * "Gift of Mr. Tokugawa Muneyoshi", "東京国立博物館", "Tokyo National Museum"].
+ */
+function contributorsOf(c: JpsCommon) {
+  const all = [...new Set((c.contributor ?? []).map((v) => v?.trim()))].filter((v) => v && v !== "-");
+  const english = (list: string[]) => list.find((v) => /^[\x20-\u024f]+$/.test(v)) ?? list[0];
+  const donors = all.filter((v) => DONOR.test(v));
+  const holders = all.filter((v) => HOLDER.test(v) && !DONOR.test(v));
+  const makers = all.filter((v) => !donors.includes(v) && !holders.includes(v));
+  // The English form repeats the Japanese one, so give one or the other.
+  const byline = makers.filter((v) => /^By /.test(v)).map((v) => v.slice(3));
+  return {
+    artist: (byline.length ? byline : makers).join("; ") || undefined,
+    donor: english(donors),
+    holder: english(holders),
+  };
+}
+
+function dateOf(c: JpsCommon): string | undefined {
+  const english = c.temporal?.find((t) => /^Dated /.test(t));
+  return english?.slice("Dated ".length) ?? first(c.temporal);
+}
+
+const plain = (html: string | undefined) =>
+  html?.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() || undefined;
+
+/** A provider that is a name; codes such as "tnm" mean nothing to a reader. */
+const nameOf = (provider: string | undefined) =>
+  provider && !/^[\w.-]+$/.test(provider) ? provider : undefined;
 
 function licenseOf(code: string | undefined): string | undefined {
   if (!code) return undefined;
@@ -79,18 +119,19 @@ function licenseOf(code: string | undefined): string | undefined {
 
 function toCompact(item: JpsItem): Artwork {
   const c = item.common ?? {};
-  const title = c.title || "Untitled";
+  const original = c.title || undefined;
+  const title = c.titleEn || original || "Untitled";
   const thumbnail = first(c.thumbnailUrl);
   return {
     source: "japansearch",
     id: item.id,
     title,
-    // Records are Japanese-only. Carry the original explicitly so a client can
-    // tell a native title from an English one rather than guessing from bytes.
-    titleOriginal: title,
-    language: "ja",
-    artist: joined(c.contributor, "; "),
-    date: first(c.temporal),
+    // Carry the original explicitly so a client can tell a native title from an
+    // English one rather than guessing from bytes.
+    titleOriginal: original,
+    ...(c.titleEn ? {} : { language: "ja" }),
+    artist: contributorsOf(c).artist,
+    date: dateOf(c),
     imageUrl: first(c.contentsUrl) ?? thumbnail,
     thumbnailUrl: thumbnail,
     museumUrl: c.linkUrl || undefined,
@@ -100,6 +141,7 @@ function toCompact(item: JpsItem): Artwork {
 
 function toDetail(item: JpsItem): ArtworkDetail {
   const c = item.common ?? {};
+  const { donor, holder } = contributorsOf(c);
   const code = c.contentsRightsType;
   return {
     ...toCompact(item),
@@ -107,13 +149,13 @@ function toDetail(item: JpsItem): ArtworkDetail {
     department: c.database || undefined,
     culture: joined(c.subject),
     originPlace: joined(c.spatial),
-    creditLine: c.provider || undefined,
+    creditLine: donor ?? nameOf(c.provider),
     isPublicDomain: code ? PUBLIC_DOMAIN.has(code) : undefined,
     license: licenseOf(code),
     // The other codes do not say which version of the licence applies.
     licenseUrl: code === "cc0" ? CC0.licenseUrl : code === "pdm" ? PUBLIC_DOMAIN_MARK.licenseUrl : undefined,
-    institution: c.provider || c.database || undefined,
-    description: first(c.description),
+    institution: holder ?? nameOf(c.provider),
+    description: plain(c.descriptionEn) ?? plain(c.description),
   };
 }
 
