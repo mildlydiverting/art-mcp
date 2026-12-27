@@ -7,7 +7,8 @@
  * search -> detail -> image path for every provider and exits non-zero when a
  * source that used to work stops working.
  *
- * Run locally with `npm run smoke`; CI runs it nightly.
+ * Run locally with `npm run smoke`, or name sources to check only those:
+ * `npm run smoke -- getty met`. GitHub runs it weekly (smoke.yml).
  */
 import { fetchImage } from "../lib/image.js";
 import { getProvider } from "../providers/index.js";
@@ -43,7 +44,7 @@ const QUERIES: Record<Source, string> = {
 
 /**
  * Checks we already know fail, with the reason. These are reported but do not
- * fail the run — a nightly alert that is always red teaches everyone to ignore
+ * fail the run — an alert that is always on teaches everyone to ignore
  * it. They are still worth running: if one starts passing, we want to know.
  */
 const KNOWN_BROKEN: Partial<Record<Source, { step: Step; reason: string }>> = {};
@@ -104,7 +105,7 @@ const RETRIES = 2;
 /**
  * Time an operation, retrying transient failures with a growing backoff.
  *
- * Without this a single dropped connection turns the nightly run red and files
+ * Without this a single dropped connection fails the run and files
  * an issue about a museum that was never down, which is the fastest way to
  * make the alert worthless.
  */
@@ -225,7 +226,11 @@ const ICON: Record<Status, string> = {
 };
 
 async function main(): Promise<void> {
-  const sources = Object.keys(QUERIES) as Source[];
+  const all = Object.keys(QUERIES) as Source[];
+  const named = process.argv.slice(2);
+  const unknown = named.filter((name) => !all.includes(name as Source));
+  if (unknown.length) throw new Error(`unknown source: ${unknown.join(", ")}`);
+  const sources = named.length ? (named as Source[]) : all;
 
   const results = await Promise.all(
     sources.map(async (source): Promise<SourceResult> => {
@@ -278,6 +283,7 @@ async function main(): Promise<void> {
     const { appendFileSync } = await import("node:fs");
     const delimiter = `EOF_${Date.now()}`;
     appendFileSync(outputPath, `report<<${delimiter}\n${report}\n${delimiter}\n`);
+    appendFileSync(outputPath, `tested=${sources.join(",")}\n`);
     appendFileSync(outputPath, `failed=${failed.map((f) => f.source).join(",")}\n`);
   }
 
