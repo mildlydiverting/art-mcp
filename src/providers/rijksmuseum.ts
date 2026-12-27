@@ -6,6 +6,7 @@ import {
 } from "@thegetty/linkedart.js";
 import { mapLimit } from "../lib/concurrency.js";
 import { FULL_WIDTH, THUMB_WIDTH, iiifAtWidth } from "../lib/iiif.js";
+import { rightsFromUri } from "../lib/rights.js";
 import { getJson } from "../lib/http.js";
 import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 
@@ -22,6 +23,9 @@ const AAT = {
   creatorDescription: "http://vocab.getty.edu/aat/300435416",
   objectNumber: "http://vocab.getty.edu/aat/300312355",
   description: "http://vocab.getty.edu/aat/300048722",
+  creditLine: "http://vocab.getty.edu/aat/300026687",
+  materialStatement: "http://vocab.getty.edu/aat/300435429",
+  dimensionStatement: "http://vocab.getty.edu/aat/300435430",
   htmlPage: "http://vocab.getty.edu/aat/300264578",
   centimetres: "http://vocab.getty.edu/aat/300379098",
 } as const;
@@ -53,6 +57,7 @@ interface Ref {
   digitally_carried_by?: Ref[];
   digitally_shown_by?: Ref[];
   access_point?: Ref[];
+  subject_to?: Ref[];
   part?: Ref[];
   unit?: Ref;
   format?: string;
@@ -127,7 +132,7 @@ function artistOf(o: LinkedArtObject): string | undefined {
     .flatMap((p) => p.carried_out_by ?? [])
     .map((person) => notation(person))
     .filter((n): n is string => Boolean(n));
-  if (names.length) return [...new Set(names)].join(", ");
+  if (names.length) return [...new Set(names)].join("; ");
 
   // Fall back to the free-text creator line ("painter: Rembrandt van Rijn").
   const described = (o.produced_by?.referred_to_by ?? []).filter((r) =>
@@ -186,6 +191,11 @@ function galleryOf(o: LinkedArtObject): string | undefined {
   return parts.length ? parts.join(", ") : chosen?.content || undefined;
 }
 
+/** One of the museum's own written statements, in English where there is one. */
+function statement(o: LinkedArtObject, aat: string): string | undefined {
+  return preferEnglish((o.referred_to_by ?? []).filter((r) => isClassified(r, aat)))?.content || undefined;
+}
+
 function mediumOf(o: LinkedArtObject): string | undefined {
   const materials = (o.made_of ?? [])
     .map((m) => notation(m))
@@ -209,20 +219,25 @@ function dimensionsOf(o: LinkedArtObject): string | undefined {
 
 /**
  * Images sit three hops away: object → VisualItem → DigitalObject → IIIF URL.
- * Returns undefined rather than throwing, so a missing image never fails a
+ * Returns what it found rather than throwing, so a missing image never fails a
  * whole search.
  */
-async function resolveImage(o: LinkedArtObject): Promise<string | undefined> {
+async function resolveImage(o: LinkedArtObject): Promise<{ url?: string; rights?: string }> {
   const visualItemId = o.shows?.[0]?.id;
-  if (!visualItemId) return undefined;
+  if (!visualItemId) return {};
+  let rights: string | undefined;
   try {
     const visual = await getJson<Ref>(visualItemId);
+    // The rights in this image, as a Creative Commons or RightsStatements.org URI.
+    rights = (visual.subject_to ?? [])
+      .flatMap((r) => r.classified_as ?? [])
+      .find((c) => /creativecommons|rightsstatements/.test(c.id ?? ""))?.id;
     const digitalId = visual.digitally_shown_by?.[0]?.id;
-    if (!digitalId) return undefined;
+    if (!digitalId) return { rights };
     const digital = await getJson<Ref>(digitalId);
-    return digital.access_point?.[0]?.id || undefined;
+    return { url: digital.access_point?.[0]?.id, rights };
   } catch {
-    return undefined;
+    return { rights };
   }
 }
 
@@ -232,16 +247,21 @@ async function fetchObject(id: string): Promise<LinkedArtObject> {
   return getJson<LinkedArtObject>(`${ID_BASE}/${encodeURIComponent(id)}`);
 }
 
-function toCompact(o: LinkedArtObject, id: string, imageUrl?: string): Artwork {
+function toCompact(
+  o: LinkedArtObject,
+  id: string,
+  image: { url?: string; rights?: string },
+): Artwork {
   return {
     source: "rijksmuseum",
     id,
     title: titleOf(o),
     artist: artistOf(o),
     date: dateOf(o),
-    imageUrl: iiifAtWidth(imageUrl, FULL_WIDTH),
-    thumbnailUrl: iiifAtWidth(imageUrl, THUMB_WIDTH),
+    imageUrl: iiifAtWidth(image.url, FULL_WIDTH),
+    thumbnailUrl: iiifAtWidth(image.url, THUMB_WIDTH),
     museumUrl: museumUrlOf(o),
+    licenseName: rightsFromUri(image.rights).licenseName,
   };
 }
 
@@ -318,13 +338,17 @@ export const rijksmuseumProvider: Provider = {
 
   async getArtwork(id) {
     const o = await fetchObject(id);
-    const imageUrl = await resolveImage(o);
+    const image = await resolveImage(o);
+    const rights = rightsFromUri(image.rights);
     const detail: ArtworkDetail = {
-      ...toCompact(o, id, imageUrl),
-      medium: mediumOf(o),
-      dimensions: dimensionsOf(o),
+      ...toCompact(o, id, image),
+      medium: statement(o, AAT.materialStatement) ?? mediumOf(o),
+      dimensions: statement(o, AAT.dimensionStatement) ?? dimensionsOf(o),
       department: galleryOf(o),
-      creditLine: objectNumberOf(o),
+      creditLine: statement(o, AAT.creditLine),
+      accessionNumber: objectNumberOf(o),
+      license: rights.licenseName,
+      ...rights,
       description: descriptionOf(o),
     };
     return detail;

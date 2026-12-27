@@ -1,4 +1,5 @@
 import { getJson } from "../lib/http.js";
+import { CC0, PUBLIC_DOMAIN_MARK } from "../lib/rights.js";
 import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 
 // Japan Search is the National Diet Library's cross-sector aggregator: national
@@ -66,9 +67,9 @@ function first(list: string[] | undefined): string | undefined {
   return list?.find((v) => Boolean(v)) || undefined;
 }
 
-function joined(list: string[] | undefined): string | undefined {
+function joined(list: string[] | undefined, separator = ", "): string | undefined {
   const values = (list ?? []).filter(Boolean);
-  return values.length ? [...new Set(values)].join(", ") : undefined;
+  return values.length ? [...new Set(values)].join(separator) : undefined;
 }
 
 function licenseOf(code: string | undefined): string | undefined {
@@ -88,11 +89,12 @@ function toCompact(item: JpsItem): Artwork {
     // tell a native title from an English one rather than guessing from bytes.
     titleOriginal: title,
     language: "ja",
-    artist: joined(c.contributor),
+    artist: joined(c.contributor, "; "),
     date: first(c.temporal),
     imageUrl: first(c.contentsUrl) ?? thumbnail,
     thumbnailUrl: thumbnail,
     museumUrl: c.linkUrl || undefined,
+    licenseName: licenseOf(c.contentsRightsType),
   };
 }
 
@@ -108,6 +110,9 @@ function toDetail(item: JpsItem): ArtworkDetail {
     creditLine: c.provider || undefined,
     isPublicDomain: code ? PUBLIC_DOMAIN.has(code) : undefined,
     license: licenseOf(code),
+    // The other codes do not say which version of the licence applies.
+    licenseUrl: code === "cc0" ? CC0.licenseUrl : code === "pdm" ? PUBLIC_DOMAIN_MARK.licenseUrl : undefined,
+    institution: c.provider || c.database || undefined,
     description: first(c.description),
   };
 }

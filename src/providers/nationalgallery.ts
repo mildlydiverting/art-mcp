@@ -139,6 +139,8 @@ function toCompact(r: CiimRecord): Artwork {
     artist: artistOf(r),
     date: r.creation?.[0]?.date?.[0]?.value,
     ...imagesOf(r),
+    // The Gallery licenses its images, and flags the ones it may show.
+    licenseName: r.access?.media?.public_image === true ? "CC BY-NC-ND 4.0" : undefined,
     museumUrl: pid ? `${BASE}/${pid}.html` : undefined,
   };
 }
@@ -154,6 +156,8 @@ function toDetail(r: CiimRecord): ArtworkDetail {
     // The Gallery does not call anything "public domain", so isPublicDomain
     // stays unset and the actual terms go in `license`.
     license: LICENSE,
+    licenseUrl: "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    accessionNumber: r.identifier?.find((i) => i.type === "object number")?.value,
     description: typedValue(r.description, "short text"),
   };
 }

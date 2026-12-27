@@ -1,5 +1,6 @@
 import { FULL_WIDTH, THUMB_WIDTH, iiifImageUrl } from "../lib/iiif.js";
 import { getJson } from "../lib/http.js";
+import { rightsFromUri } from "../lib/rights.js";
 import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 
 // SMK, the National Gallery of Denmark (Statens Museum for Kunst). Open API,
@@ -24,6 +25,8 @@ const SEARCH_FIELDS = [
   "has_image",
   "image_iiif_id",
   "frontend_url",
+  "public_domain",
+  "rights",
 ];
 
 // --- API shapes (only the parts we read) -------------------------------------
@@ -135,6 +138,7 @@ function toCompact(item: SmkItem): Artwork {
     date: item.production_date?.[0]?.period,
     ...imagesOf(item),
     museumUrl: item.frontend_url,
+    licenseName: rightsOf(item).licenseName,
   };
 }
 
@@ -155,6 +159,13 @@ function licenseOf(item: SmkItem): string | undefined {
   return item.rights ? `Not public domain. See ${item.rights}` : undefined;
 }
 
+function rightsOf(item: SmkItem) {
+  if (!item.rights) return {};
+  const { licenseName, licenseUrl } = rightsFromUri(item.rights);
+  // An unrecognised address would come back as its own name.
+  return { licenseName: licenseName === item.rights ? "Not public domain" : licenseName, licenseUrl };
+}
+
 function toDetail(item: SmkItem): ArtworkDetail {
   const medium = (item.techniques?.length ? item.techniques : item.materials) ?? [];
   const label = item.labels?.find((l) => l.text)?.text;
@@ -169,6 +180,15 @@ function toDetail(item: SmkItem): ArtworkDetail {
     creditLine: item.credit_line?.length ? item.credit_line.join("; ") : undefined,
     isPublicDomain: item.public_domain,
     license: licenseOf(item),
+    ...rightsOf(item),
+    accessionNumber: item.object_number,
+    makers: (item.production ?? []).flatMap((p) => {
+      const { creator_forename: given, creator_surname: family } = p;
+      const name = given && family ? `${given} ${family}` : (family ?? p.creator);
+      if (!name) return [];
+      if (p.creator_role) return [{ name: `${p.creator_role} ${name}` }];
+      return [{ name, ...(given && family ? { family, given } : {}) }];
+    }),
     description:
       description && description.length > DESCRIPTION_LIMIT
         ? `${description.slice(0, DESCRIPTION_LIMIT).trimEnd()}…`

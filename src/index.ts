@@ -2,6 +2,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import { CITATION_STYLES, citationNotes, cite, type CitationStyle } from "./lib/citation.js";
 import { fetchImage } from "./lib/image.js";
 import { availableProviders, getProvider, providers } from "./providers/index.js";
 import type { Artwork } from "./types.js";
@@ -144,7 +145,8 @@ server.registerTool(
     title: "Get artwork details",
     description:
       "Fetch full catalog details for a single artwork by its source and id (as returned by search_artworks) — medium, dimensions, department, culture, where it was made, credit line, and rights where the museum publishes them. Use this to confirm attribution or rights before relying on a work, since search results carry only a summary.\n\n" +
-      "Rights come back in two fields: `isPublicDomain` is a boolean and is only set when the source states it outright, while `license` carries the source's own wording (e.g. 'CC0', 'CC BY-NC-SA', 'In copyright'). Prefer `license` when advising on reuse — an absent `isPublicDomain` means unknown, not free.",
+      "Rights come back in two fields: `isPublicDomain` is a boolean and is only set when the source states it outright, while `license` carries the source's own wording (e.g. 'CC0', 'CC BY-NC-SA', 'In copyright'). Prefer `license` when advising on reuse — an absent `isPublicDomain` means unknown, not free. `licenseName` is a short name for the image's rights.\n\n" +
+      "`citation` holds two ready-made credits, `tasl` and `credit`. Copy them exactly; do not reword or fill in missing parts. For other styles use format_citation.",
     inputSchema: {
       source: sourceEnum.describe("The museum source the artwork belongs to."),
       id: z.string().min(1).describe("The provider-native artwork id from search results."),
@@ -156,10 +158,51 @@ server.registerTool(
     if (!provider.isAvailable())
       return errorResult(`Source '${source}' is not available (missing API key?).`);
     try {
-      return textResult(await provider.getArtwork(id));
+      const work = await provider.getArtwork(id);
+      return textResult({
+        ...work,
+        citation: { tasl: cite(work, "tasl"), credit: cite(work, "credit") },
+      });
     } catch (err) {
       return errorResult(
         `Failed to fetch ${source}/${id}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  },
+);
+
+// --- format_citation --------------------------------------------------------
+/** What to give when no style is asked for. */
+const USUAL_STYLES: CitationStyle[] = ["tasl", "credit", "markdown"];
+
+server.registerTool(
+  "format_citation",
+  {
+    title: "Cite an artwork",
+    description:
+      "Format a copy-and-paste citation for one artwork, by its source and id. Styles: 'tasl' (artist, date, title, source and licence with links, for captions), 'credit' (the museum's own credit line), 'markdown' (Kim's house format, a mix of APA and Harvard with names in full), 'bibtex', and 'csl-json' (for Zotero and similar). Leave `style` out for the first three.\n\n" +
+      "Give the citation exactly as returned, and pass on any note that follows it. Never fill in missing rights, dates or names yourself.",
+    inputSchema: {
+      source: sourceEnum.describe("The museum source the artwork belongs to."),
+      id: z.string().min(1).describe("The provider-native artwork id from search results."),
+      style: z.enum(CITATION_STYLES).optional().describe("Citation style."),
+    },
+  },
+  async ({ source, id, style }) => {
+    const provider = getProvider(source);
+    if (!provider) return errorResult(`Unknown source '${source}'.`);
+    if (!provider.isAvailable())
+      return errorResult(`Source '${source}' is not available (missing API key?).`);
+    try {
+      const work = await provider.getArtwork(id);
+      const styles = style ? [style] : USUAL_STYLES;
+      const citations = styles.map((s) => (style ? cite(work, s) : `${s}:\n${cite(work, s)}`));
+      const notes = new Set(styles.flatMap((s) => citationNotes(work, s)));
+      const text = [...citations, ...[...notes].map((n) => `Note: ${n}`)].join("\n\n");
+      return { content: [{ type: "text" as const, text }] };
+    } catch (err) {
+      return errorResult(
+        `Failed to cite ${source}/${id}: ${err instanceof Error ? err.message : String(err)}`,
       );
     }
   },
@@ -171,7 +214,7 @@ server.registerTool(
   {
     title: "Get artwork image",
     description:
-      "Download the image for a single artwork (by source and id) and return it so it can actually be viewed, plus a caption with the credit line and licence where the museum publishes them. Use this whenever the user wants to see a work, or when you need to judge what a work actually depicts rather than trusting its title.\n\n" +
+      "Download the image for a single artwork (by source and id) and return it so it can actually be viewed, plus a caption with a citation, the museum's credit and the image rights. Always show the citation and rights with the image, exactly as given. Use this whenever the user wants to see a work, or when you need to judge what a work actually depicts rather than trusting its title.\n\n" +
       "Not every record has an image, and the Art Institute ('artic') serves images from a host behind a bot challenge, so those usually fail with a 403 — prefer another source when you need to display something, and fall back to the museumUrl from search results if an image cannot be fetched.",
     inputSchema: {
       source: sourceEnum.describe("The museum source the artwork belongs to."),
@@ -205,8 +248,9 @@ server.registerTool(
       // Credit and licence travel with the image, so a reused image keeps them.
       const caption = [
         [artwork.title, artwork.artist, artwork.date].filter(Boolean).join(" — "),
-        artwork.creditLine && `Credit: ${artwork.creditLine}`,
-        artwork.license && `Licence: ${artwork.license}`,
+        `Citation (markdown): ${cite(artwork, "tasl")}`,
+        `Credit: ${cite(artwork, "credit")}`,
+        `Rights: ${artwork.license ?? artwork.licenseName ?? "not stated by the museum"}`,
         artwork.museumUrl,
       ]
         .filter(Boolean)

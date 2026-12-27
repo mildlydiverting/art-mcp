@@ -26,6 +26,15 @@ export const SOURCES = [
 
 export type Source = (typeof SOURCES)[number];
 
+/** Someone credited with making a work. */
+export interface Maker {
+  /** In reading order, with any attribution wording: "Vincent van Gogh", "Style of Rembrandt". */
+  name: string;
+  /** Set only when the source gives the surname separately. Never guessed. */
+  family?: string;
+  given?: string;
+}
+
 /** Compact record returned from a search. */
 export interface Artwork {
   source: Source;
@@ -48,6 +57,11 @@ export interface Artwork {
   imageUrl?: string;
   /** Page for this object on the museum's own website. */
   museumUrl?: string;
+  /**
+   * Short name for the rights in the image: "CC0 1.0", "In Copyright". Absent
+   * when the source does not say.
+   */
+  licenseName?: string;
 }
 
 /** Full record returned when fetching a single artwork. */
@@ -70,6 +84,15 @@ export interface ArtworkDetail extends Artwork {
    * collections publish licences that `isPublicDomain` cannot express.
    */
   license?: string;
+  /** Page for the licence or rights statement named in `licenseName`. */
+  licenseUrl?: string;
+  /** The museum's own number for the object, e.g. "90.PA.20". */
+  accessionNumber?: string;
+  /** Who holds the work. Set by aggregators; single museums are known already. */
+  institution?: string;
+  institutionLocation?: string;
+  /** Set when names can be given better than by reading `artist`. */
+  makers?: Maker[];
   description?: string;
 }
 

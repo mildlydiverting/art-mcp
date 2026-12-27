@@ -93,6 +93,7 @@ function toCompact(o: RisdObject): Artwork {
     date: text(o.dating),
     // No image: see the note at the top of the file.
     museumUrl: text(o.url),
+    licenseName: { true: "Public domain", false: "Not public domain" }[String(flag(o.publicDomain))],
   };
 }
 
@@ -109,6 +110,7 @@ function toDetail(o: RisdObject): ArtworkDetail {
     culture: text(o.culture),
     creditLine: text(o.credit),
     isPublicDomain,
+    accessionNumber: text(o.objectNumber),
     license:
       isPublicDomain === true
         ? "Public domain"

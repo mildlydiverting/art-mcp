@@ -101,7 +101,7 @@ SELECT ?item ?itemLabel ?creatorLabel ?image ?inception WHERE {
 function detailQuery(id: string): string {
   return `
 SELECT ?itemLabel ?itemDescription ?creatorLabel ?image ?inception
-       ?materialLabel ?collectionLabel ?countryLabel ?copyrightLabel WHERE {
+       ?materialLabel ?collectionLabel ?countryLabel ?copyrightLabel ?inventory WHERE {
   BIND(wd:${id} AS ?item)
   OPTIONAL { ?item wdt:P18 ?image . }
   OPTIONAL { ?item wdt:P170 ?creator . }
@@ -110,6 +110,7 @@ SELECT ?itemLabel ?itemDescription ?creatorLabel ?image ?inception
   OPTIONAL { ?item wdt:P195 ?collection . }
   OPTIONAL { ?item wdt:P495 ?country . }
   OPTIONAL { ?item wdt:P6216 ?copyright . }
+  OPTIONAL { ?item wdt:P217 ?inventory . }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "${LANGUAGES}". }
 } LIMIT 50`;
 }
@@ -124,7 +125,8 @@ type DetailKey =
   | "materialLabel"
   | "collectionLabel"
   | "countryLabel"
-  | "copyrightLabel";
+  | "copyrightLabel"
+  | "inventory";
 
 export const wikidataProvider: Provider = {
   id: "wikidata",
@@ -174,11 +176,11 @@ export const wikidataProvider: Provider = {
     // collapse the rows back into a single record.
     const pick = (key: DetailKey) =>
       text(bindings.find((b) => b[key] !== undefined)?.[key]);
-    const all = (key: DetailKey) => {
+    const all = (key: DetailKey, separator = ", ") => {
       const values = bindings
         .map((b) => text(b[key]))
         .filter((v): v is string => Boolean(v));
-      return values.length ? [...new Set(values)].join(", ") : undefined;
+      return values.length ? [...new Set(values)].join(separator) : undefined;
     };
 
     const label = bindings.find((b) => b.itemLabel !== undefined)?.itemLabel;
@@ -191,7 +193,7 @@ export const wikidataProvider: Provider = {
       id,
       title: text(label) || "Untitled",
       language: label?.["xml:lang"],
-      artist: all("creatorLabel"),
+      artist: all("creatorLabel", "; "),
       date: year(bindings.find((b) => b.inception !== undefined)?.inception),
       imageUrl: commonsImage(image, FULL_WIDTH),
       thumbnailUrl: commonsImage(image, THUMB_WIDTH),
@@ -201,7 +203,10 @@ export const wikidataProvider: Provider = {
       originPlace: country,
       creditLine: all("collectionLabel"),
       isPublicDomain: copyright ? /public domain/i.test(copyright) : undefined,
-      license: copyright,
+      license: copyright && `${copyright} (the artwork; the photograph's own licence is on Wikimedia Commons)`,
+      licenseName: copyright,
+      accessionNumber: pick("inventory"),
+      institution: all("collectionLabel"),
       description: pick("itemDescription"),
     };
   },

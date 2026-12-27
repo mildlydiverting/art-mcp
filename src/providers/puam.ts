@@ -165,6 +165,11 @@ function toDetail(o: PuamObject): ArtworkDetail {
     originPlace: clean(place),
     creditLine: [clean(o.creditline), clean(o.creditlinerepro)].filter(Boolean).join(" — ") || undefined,
     license: LICENSE,
+    accessionNumber: clean(o.objectnumber),
+    // "Edgar Degas, 1834–1917; born and died Paris, France"
+    makers: compact.artist && !/^unknown/i.test(compact.artist)
+      ? [{ name: compact.artist.replace(/,?\s*(?:born|active|ca?\.)?\s*\d{3,4}.*$/, "").replace(/;.*$/, "") }]
+      : [],
     description: descriptionOf(o.texts),
   };
 }

@@ -1,4 +1,5 @@
 import { getJson } from "../lib/http.js";
+import { CC0, type Rights } from "../lib/rights.js";
 import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 
 const BASE = "https://api.artic.edu/api/v1";
@@ -27,6 +28,8 @@ interface ArticArtwork {
   place_of_origin?: string;
   credit_line?: string;
   is_public_domain?: boolean;
+  copyright_notice?: string | null;
+  main_reference_number?: string;
   is_zoomable?: boolean;
 }
 
@@ -38,15 +41,36 @@ interface ArticDetailResponse {
   data: ArticArtwork;
 }
 
+const IMAGE_TERMS = "https://www.artic.edu/image-licensing";
+
+function rightsOf(a: ArticArtwork): Rights & { license?: string } {
+  if (a.is_public_domain === undefined) return {};
+  if (a.is_public_domain) return { license: "CC0 (public domain)", ...CC0 };
+  const notice = a.copyright_notice?.trim();
+  return {
+    license: `Not marked public domain by the museum${notice ? `. ${notice}` : ""}`,
+    licenseName: notice || "Not marked public domain",
+    licenseUrl: IMAGE_TERMS,
+  };
+}
+
+/** "Vincent van Gogh\nDutch, 1853–1890" -> "Vincent van Gogh (Dutch, 1853–1890)". */
+function artistOf(display: string | undefined): string | undefined {
+  const lines = (display ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+  if (lines.length === 2 && /\d/.test(lines[1])) return `${lines[0]} (${lines[1]})`;
+  return lines.join("; ") || undefined;
+}
+
 function toCompact(a: ArticArtwork): Artwork {
   return {
     source: "artic",
     id: String(a.id),
     title: a.title || "Untitled",
-    artist: a.artist_display || undefined,
+    artist: artistOf(a.artist_display),
     date: a.date_display || undefined,
     museumUrl: `https://www.artic.edu/artworks/${a.id}`,
     ...imageUrls(a.image_id),
+    licenseName: rightsOf(a).licenseName,
   };
 }
 
@@ -59,6 +83,8 @@ function toDetail(a: ArticArtwork): ArtworkDetail {
     culture: a.place_of_origin || undefined,
     creditLine: a.credit_line || undefined,
     isPublicDomain: a.is_public_domain,
+    accessionNumber: a.main_reference_number || undefined,
+    ...rightsOf(a),
   };
 }
 
@@ -71,7 +97,7 @@ export const articProvider: Provider = {
   },
 
   async search(query, limit) {
-    const fields = "id,title,artist_display,date_display,image_id";
+    const fields = "id,title,artist_display,date_display,image_id,is_public_domain,copyright_notice";
     const url = `${BASE}/artworks/search?q=${encodeURIComponent(
       query,
     )}&limit=${limit}&fields=${fields}`;
@@ -81,7 +107,7 @@ export const articProvider: Provider = {
 
   async getArtwork(id) {
     const fields =
-      "id,title,artist_display,date_display,image_id,medium_display,dimensions,department_title,place_of_origin,credit_line,is_public_domain";
+      "id,title,artist_display,date_display,image_id,medium_display,dimensions,department_title,place_of_origin,credit_line,is_public_domain,copyright_notice,main_reference_number";
     const url = `${BASE}/artworks/${encodeURIComponent(id)}?fields=${fields}`;
     const res = await getJson<ArticDetailResponse>(url);
     return toDetail(res.data);

@@ -1,4 +1,6 @@
 import { getJson } from "../lib/http.js";
+import { invertedName } from "../lib/citation.js";
+import { CC0 } from "../lib/rights.js";
 import type { Artwork, ArtworkDetail, Provider } from "../types.js";
 
 const BASE = "https://collectionapi.metmuseum.org/public/collection/v1";
@@ -11,6 +13,10 @@ interface MetSearchResponse {
 
 interface MetObject {
   objectID: number;
+  accessionNumber?: string;
+  /** "Gogh, Vincent van" */
+  artistAlphaSort?: string;
+  rightsAndReproduction?: string;
   title: string;
   artistDisplayName: string;
   /** "Style of", "Follower of", "After": without it the work reads as autograph. */
@@ -37,12 +43,28 @@ function artistOf(obj: MetObject): string | undefined {
     .replace(/ ,/g, ",");
 }
 
+const TERMS = "https://www.metmuseum.org/policies/terms-and-conditions";
+
+/** Open Access means CC0. Otherwise pass on the notice, if the Met gives one. */
+function rightsOf(obj: MetObject) {
+  if (obj.isPublicDomain) return { license: "CC0 (Met Open Access)", ...CC0 };
+  const notice = obj.rightsAndReproduction?.trim();
+  return {
+    license: `Not marked Open Access by the Met${notice ? `. ${notice}` : ""}`,
+    licenseName: notice || "Not Open Access",
+    licenseUrl: TERMS,
+  };
+}
+
 function toDetail(obj: MetObject): ArtworkDetail {
+  const artist = artistOf(obj);
+  const qualified = Boolean(obj.artistPrefix?.trim() || obj.artistSuffix?.trim());
   return {
     source: "met",
     id: String(obj.objectID),
     title: obj.title || "Untitled",
-    artist: artistOf(obj),
+    artist,
+    makers: artist ? [{ name: artist, ...(qualified ? {} : invertedName(obj.artistAlphaSort)) }] : [],
     date: obj.objectDate || undefined,
     thumbnailUrl: obj.primaryImageSmall || undefined,
     // primaryImage is the original upload, often 8MB+; primaryImageSmall is a
@@ -56,6 +78,8 @@ function toDetail(obj: MetObject): ArtworkDetail {
     culture: obj.culture || undefined,
     creditLine: obj.creditLine || undefined,
     isPublicDomain: obj.isPublicDomain,
+    accessionNumber: obj.accessionNumber || undefined,
+    ...rightsOf(obj),
   };
 }
 
@@ -82,7 +106,7 @@ export const metProvider: Provider = {
     for (const r of objects) {
       if (r.status === "fulfilled") {
         const d = toDetail(r.value);
-        const { fullImageUrl, medium, dimensions, department, culture, creditLine, isPublicDomain, ...compact } =
+        const { fullImageUrl, medium, dimensions, department, culture, creditLine, isPublicDomain, license, licenseUrl, accessionNumber, makers, ...compact } =
           d;
         results.push(compact);
       }

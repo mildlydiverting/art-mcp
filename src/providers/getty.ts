@@ -233,7 +233,15 @@ function toDetail(record: LinkedArtNode, id: string): ArtworkDetail {
     isPublicDomain: rights
       ? /^(no copyright|public domain)$/i.test(rights.trim())
       : undefined,
-    license: rights ? `${rights}; collection data CC0` : undefined,
+    accessionNumber: getAccessionNumbers(record)[0],
+    // Collection data is CC0, but some descriptions are CC BY 4.0, so say only
+    // what the record says about the work.
+    license: rights,
+    licenseName: rights,
+    licenseUrl: normalizeFieldToArray(record, "referred_to_by")
+      .filter((r) => r.content === rights && typeof r.id === "string")
+      .map((r) => String(r.id))
+      .find((id) => /creativecommons\.org|rightsstatements\.org/.test(id)),
     description:
       description && description.length > DESCRIPTION_LIMIT
         ? `${description.slice(0, DESCRIPTION_LIMIT).trimEnd()}…`

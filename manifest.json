@@ -59,6 +59,10 @@
       "description": "Full catalogue details for one artwork: medium, dimensions, culture, credit line, and the museum's own licence wording."
     },
     {
+      "name": "format_citation",
+      "description": "A citation to copy and paste: artist, date, title, source and licence; the museum's credit line; a house Markdown style; BibTeX; or CSL-JSON."
+    },
+    {
       "name": "get_artwork_image",
       "description": "Fetch an artwork's image so it can be viewed, with a caption giving the credit line, licence and link."
     }
