@@ -13,6 +13,9 @@ interface MetObject {
   objectID: number;
   title: string;
   artistDisplayName: string;
+  /** "Style of", "Follower of", "After": without it the work reads as autograph. */
+  artistPrefix?: string;
+  artistSuffix?: string;
   objectDate: string;
   primaryImage: string;
   primaryImageSmall: string;
@@ -25,12 +28,21 @@ interface MetObject {
   isPublicDomain: boolean;
 }
 
+function artistOf(obj: MetObject): string | undefined {
+  if (!obj.artistDisplayName) return undefined;
+  return [obj.artistPrefix, obj.artistDisplayName, obj.artistSuffix]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(" ")
+    .replace(/ ,/g, ",");
+}
+
 function toDetail(obj: MetObject): ArtworkDetail {
   return {
     source: "met",
     id: String(obj.objectID),
     title: obj.title || "Untitled",
-    artist: obj.artistDisplayName || undefined,
+    artist: artistOf(obj),
     date: obj.objectDate || undefined,
     thumbnailUrl: obj.primaryImageSmall || undefined,
     // primaryImage is the original upload, often 8MB+; primaryImageSmall is a

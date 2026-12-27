@@ -17,7 +17,7 @@ interface VamSearchRecord {
   systemNumber: string;
   objectType?: string;
   _primaryTitle?: string;
-  _primaryMaker?: { name?: string };
+  _primaryMaker?: { name?: string; association?: string };
   _primaryDate?: string;
   _primaryPlace?: string;
   _images?: {
@@ -96,9 +96,22 @@ function titleOf(record: VamRecord): string {
   return (assigned ?? titles[0])?.title || record.objectType || "Untitled";
 }
 
+/**
+ * Associations that mean the named person did not, or may not have, made the
+ * work. The rest ("painter", "designer") are roles, and are left out.
+ */
+const QUALIFIER =
+  /(^|\s)(after|possibly|probably|(attributed|ascribed) to|(workshop|studio|follower|pupil|school|circle|style|manner|imitator|copy)s? of)$/i;
+
+function withQualifier(name: string | undefined, association: string | undefined) {
+  return name && association && QUALIFIER.test(association.trim())
+    ? `${association.trim()} ${name}`
+    : name;
+}
+
 function artistOf(record: VamRecord): string | undefined {
   const names = (record.artistMakerPerson ?? [])
-    .map((p) => p.name?.text)
+    .map((p) => withQualifier(p.name?.text, p.association?.text))
     .filter((n): n is string => Boolean(n));
   return names.length ? [...new Set(names)].join(", ") : undefined;
 }
@@ -120,7 +133,7 @@ function toCompact(r: VamSearchRecord): Artwork {
     // Much of the collection is design and craft with no assigned title; the
     // object type ("Wine glass") says more than "Untitled" does.
     title: r._primaryTitle || r.objectType || "Untitled",
-    artist: r._primaryMaker?.name || undefined,
+    artist: withQualifier(r._primaryMaker?.name, r._primaryMaker?.association) || undefined,
     date: r._primaryDate || undefined,
     ...images,
     museumUrl: itemPage(r.systemNumber),

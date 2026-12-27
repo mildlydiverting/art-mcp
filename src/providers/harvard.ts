@@ -10,7 +10,8 @@ function apiKey(): string | undefined {
 interface HarvardObject {
   objectid: number;
   title: string;
-  people?: { name: string; role: string }[];
+  /** `displayname` keeps the attribution: "After Peter Paul Rubens". */
+  people?: { name: string; displayname?: string; role: string }[];
   dated?: string;
   primaryimageurl?: string;
   url?: string;
@@ -28,12 +29,12 @@ interface HarvardSearchResponse {
 }
 
 function toCompact(o: HarvardObject): Artwork {
-  const artist = o.people?.find((p) => p.role === "Artist")?.name ?? o.people?.[0]?.name;
+  const maker = o.people?.find((p) => p.role === "Artist") ?? o.people?.[0];
   return {
     source: "harvard",
     id: String(o.objectid),
     title: o.title || "Untitled",
-    artist: artist || undefined,
+    artist: maker?.displayname || maker?.name || undefined,
     date: o.dated || undefined,
     imageUrl: o.primaryimageurl || undefined,
     thumbnailUrl: o.primaryimageurl || undefined,

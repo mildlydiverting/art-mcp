@@ -151,10 +151,12 @@ function makersOf(joined: string | undefined): string | undefined {
   return fullest.size ? [...fullest.values()].join("; ") : undefined;
 }
 
-/** "1889-01-01T00:00:00Z" -> "1889"; BCE years come with a leading minus. */
+/** "1889-01-01T00:00:00Z" -> "1889"; "-490-01-01T00:00:00" -> "490 BC". */
 function yearOf(timestamp: string | undefined): string | undefined {
   const m = timestamp?.match(/^(-?\d{1,4})/);
-  return m ? String(Number(m[1])) : undefined;
+  if (!m) return undefined;
+  const year = Number(m[1]);
+  return year < 0 ? `${-year} BC` : String(year);
 }
 
 function rowToArtwork(row: Row): Artwork {
