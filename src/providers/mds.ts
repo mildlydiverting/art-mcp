@@ -251,6 +251,7 @@ export const mdsProvider: Provider = {
   id: "mds",
   name: "Museum Data Service (UK)",
 
+  searchHasNoImages: true,
   isAvailable() {
     return apiKey() !== undefined;
   },

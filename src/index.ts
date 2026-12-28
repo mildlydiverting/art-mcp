@@ -125,8 +125,11 @@ server.registerTool(
       );
     }
 
+    // Don't ask a museum for results that would all be thrown away.
+    const searched = withImages ? targets.filter((p) => !p.searchHasNoImages) : targets;
+
     const settled = await Promise.allSettled(
-      targets.map((p) => p.search(query, perSource, { withImages })),
+      searched.map((p) => p.search(query, perSource, { withImages })),
     );
 
     const results: Artwork[] = [];
@@ -138,7 +141,7 @@ server.registerTool(
           ...(withImages ? r.value.filter((w) => w.thumbnailUrl ?? w.imageUrl) : r.value),
         );
       } else {
-        errors.push(`${targets[i].id}: ${r.reason?.message ?? r.reason}`);
+        errors.push(`${searched[i].id}: ${r.reason?.message ?? r.reason}`);
       }
     });
 

@@ -129,6 +129,7 @@ function toDetail(o: RisdObject): ArtworkDetail {
 export const risdProvider: Provider = {
   id: "risd",
   name: "RISD Museum (metadata only)",
+  searchHasNoImages: true,
 
   isAvailable() {
     return true;

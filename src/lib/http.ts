@@ -122,6 +122,7 @@ async function send<T>(
       },
     });
     if (!res.ok) {
+      if (res.status === 403) await logRefusal(res, url, secret);
       const error = fail(`Request failed with status ${res.status} ${res.statusText}`, res.status);
       const pauseMs = pauseAsked(res, repeat);
       throw pauseMs === undefined ? error : new TooManyRequests(error, pauseMs);
@@ -139,6 +140,27 @@ async function send<T>(
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Headers that help show who refused a request: the museum or a filter in front. */
+const REFUSAL_HEADERS = ["server", "via", "cf-ray", "cf-mitigated", "x-cache", "retry-after"];
+
+/**
+ * Note on stderr what came with a 403. It goes to the server's log, not into
+ * the error: the body is a stranger's text and need not reach the model.
+ */
+async function logRefusal(res: Response, url: string, secret: string | undefined): Promise<void> {
+  const headers = REFUSAL_HEADERS.flatMap((name) => {
+    const value = res.headers.get(name);
+    return value ? [`${name}: ${value}`] : [];
+  });
+  // A body that cannot be read must not replace the 403 with another error.
+  const body = await res.text().catch(() => "");
+  // Redact before cutting, so a cut cannot leave part of a key behind.
+  const start = redact(body, secret).replace(/\s+/g, " ").trim().slice(0, 300);
+  console.error(
+    redact(`[art-mcp] 403 from ${url} | ${headers.join("; ")} | ${start}`, secret),
+  );
 }
 
 /** Node's fetch (undici) reports `redirect: "error"` as "unexpected redirect". */

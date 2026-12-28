@@ -114,6 +114,11 @@ export interface Provider {
    * named, e.g. library and archive material that would swamp artwork results.
    */
   readonly onlyWhenNamed?: boolean;
+  /**
+   * True for sources whose search results never carry an image. A
+   * `with_images` search does not call them: every result would be dropped.
+   */
+  readonly searchHasNoImages?: boolean;
   /** Whether the provider can currently be queried (e.g. required key present). */
   isAvailable(): boolean;
   search(query: string, limit: number, options?: SearchOptions): Promise<Artwork[]>;
