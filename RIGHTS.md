@@ -34,6 +34,7 @@ from this project's own notes or code that still needs confirming on the officia
 | `puam` | Not stated in the API | Public domain works can be downloaded freely; others need permission | [Image use and access](https://artmuseum.princeton.edu/collections/image-use-and-access), [terms](https://artmuseum.princeton.edu/terms-and-conditions) | Restriction flags; fixed statement | 2026-12-01 |
 | `wellcome` | CC0 † | Varies: public domain, Creative Commons or in copyright | [Copyright and images](https://docs.wellcomecollection.org/collections-information/lQ0fMyP8xr8hWWJiQkfl/enquiries/images-and-copyright/copyright-images), [terms](https://wellcome.org/about-us/privacy-and-terms) | `license` on the digital item | 2026-12-26 |
 | `wellcome-library` | Same as `wellcome` | Same as `wellcome` | [Copyright: archives](https://docs.wellcomecollection.org/collections-information/lQ0fMyP8xr8hWWJiQkfl/enquiries/images-and-copyright) | `license` on the digital item | 2026-12-26 |
+| `nasa` | Not stated separately | Generally not subject to copyright in the United States; some items belong to third parties. Logos and insignia are protected | [Images and media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) | No rights field: any copyright notice in the credits or description; otherwise a fixed statement | 2026-12-28 |
 | `wikidata` | CC0 | Set file by file on Wikimedia Commons | [Wikidata licensing](https://www.wikidata.org/wiki/Wikidata:Licensing), [reusing Commons content](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia) | Copyright status of the work (P6216), not the Commons file's licence | 2026-12-26 |
 | `harvard` | Not found | Personal, non-commercial use, with credit | [Licensing](https://harvardartmuseums.org/licensing), [API](https://github.com/harvardartmuseums/api-docs) | `copyright`; fixed statement | 2026-12-26 |
 | `smithsonian` | CC0 where marked; otherwise "usage conditions apply" | CC0 where marked; others personal, educational and non-commercial | [Terms of use](https://www.si.edu/termsofuse), [Open Access](https://si.edu/openaccess), [Open Access FAQ](https://www.si.edu/openaccess/faq) | Usage access field on the media | 2026-12-26 |
@@ -67,6 +68,7 @@ before relying on any of it.
 | **`japansearch`** | Encouraged, as goodwill: name the database and its provider, say the data came from Japan Search, and link | [Policy](https://jpsearch.go.jp/en/policy) | "Database: …" where the record names one, and "Retrieved from Japan Search" |
 | **`puam`** | Requested: "Image courtesy of the Princeton University Art Museum." | [Image use and access](https://artmuseum.princeton.edu/collections/image-use-and-access) | That line, when an image is shown |
 | **`wellcome`**, **`wellcome-library`** | A source credit of "Wellcome Collection". Other credits depend on the item's licence, which the item states | [Copyright and images](https://docs.wellcomecollection.org/collections-information/lQ0fMyP8xr8hWWJiQkfl/enquiries/images-and-copyright/copyright-images) | "Source: Wellcome Collection" and the reference number (already there) |
+| **`nasa`** | "NASA should be acknowledged as the source of the material." No format given. Looked up 2026-12-28 | [Images and media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) | "NASA", unless the record's own credit already names it |
 | **`wikidata`** | Not yet checked: the Commons reuse page would not load | [Reusing Commons content](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia) | Nothing |
 | **`harvard`** | Personal, non-commercial use: "Harvard Art Museums" and the image URL, as a courtesy. Licensed use: the wording in the permission | [Licensing](https://harvardartmuseums.org/licensing) | Nothing |
 | **`smithsonian`** | CC0: none required; a short caption (title, author, source, licence, link) is suggested. Other content: cite author and source, link to the site, keep any notices | [Open Access FAQ](https://www.si.edu/openaccess/faq), [Terms of use](https://www.si.edu/termsofuse) | Nothing |
@@ -79,6 +81,7 @@ before relying on any of it.
 
 - `wikidata` reports the artwork's copyright status, not the licence of the photograph.
 - `mds` and `puam` give no rights for individual images, so their citations say "Rights not stated".
+- `nasa` has no rights field. art-mcp repeats a copyright notice when it finds one, but can miss one worded differently.
 - `cleveland` and `wikidata` still need their credit wording checked on the page, and `tepapa`'s caption needs checking on a live record (see **†** above).
 
 ## Keeping this up to date

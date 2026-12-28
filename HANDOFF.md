@@ -40,11 +40,11 @@ is remote `upstream`.
   with `npm test`.
 - `.env.example`: shows which API keys exist.
 
-## Sources (22)
+## Sources (23)
 
 Keyless: `met`, `artic`, `cleveland`, `rijksmuseum`, `nationalgallery`,
 `whitney`, `smk`, `risd`, `getty`, `vam`, `japansearch`, `puam`, `wellcome`,
-`wellcome-library`, `wikidata`.
+`wellcome-library`, `nasa`, `wikidata`.
 Need a key in `.env`: `harvard` (`HARVARD_API_KEY`), `smithsonian`
 (`SMITHSONIAN_API_KEY`), `tepapa` (`TEPAPA_API_KEY`), `europeana` and
 `europeana-archives` (both `EUROPEANA_API_KEY`), `parismusees`
@@ -339,6 +339,14 @@ everything above): 15 sources now give `medium` in search results, with no extra
 `europeana` (both), `parismusees`, `mds` and `wikidata` still give it only in `get_artwork`. The search tool
 description also says to query Paris Musées in French. Offline tests pass (compiled with `tsc`, `node --test`).
 Live, only the Cleveland and Wellcome requests were tried: run the smoke test for the rest.
+
+**NASA** (`add-nasa`, 0.3.7, cut from `feat/medium-in-search`): `src/providers/nasa.ts`, keyless, included in
+`all`. Record shapes were checked live in a browser on 2026-12-28, but the built provider has not been run live:
+use the smoke test. There is no rights field, so copyright notices are read from the credits and description.
+`date_created` can be a release date; Goddard's 2017 bulk upload gets no date.
+
+**Yale is parked.** open-museum-mcp found that Yale's LUX search now answers automated requests with a bot
+challenge. The alternative is a bundled, harvested index. Kim chose NASA first (2026-12-28).
 
 **Needs Kim** (also in the plan note, section 1):
 
