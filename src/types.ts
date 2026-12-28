@@ -51,6 +51,11 @@ export interface Artwork {
   language?: string;
   artist?: string;
   date?: string;
+  /**
+   * Materials and technique, or the nearest thing the source has. In search
+   * results only where the source sends it without a further request.
+   */
+  medium?: string;
   /** Smaller image suitable for previews. */
   thumbnailUrl?: string;
   /** Best full-size image URL, when available. */
@@ -71,7 +76,6 @@ export interface ArtworkDetail extends Artwork {
    * smaller rendition. Can be many MB, so get_artwork_image never downloads it.
    */
   fullImageUrl?: string;
-  medium?: string;
   dimensions?: string;
   department?: string;
   culture?: string;

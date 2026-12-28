@@ -1,6 +1,6 @@
 # Handover
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 **2026-12-26:** the whole branch chain up to `add-mds` is now merged into `main`. Start new
 work from `main`. What to build next: `PLAN-art-mcp-development.md` in the dev notes.
@@ -332,9 +332,18 @@ where Cleveland has one. Other sources have no biography yet. `search_artworks` 
 for every source: `records` (default, images not needed) and `with_images`. Cleveland's
 `has_image=1` also limits results to CC0. `risd` and `mds` return nothing in `with_images`.
 
+**Artist lookup** (`get_artist`, same branch): Wikidata and Getty ULAN, each source's answer kept separate.
+
+**Medium in search** (`feat/medium-in-search`, 0.3.6, cut from `feat/cleveland-biography`, so it carries
+everything above): 15 sources now give `medium` in search results, with no extra requests. `vam`, `getty`,
+`europeana` (both), `parismusees`, `mds` and `wikidata` still give it only in `get_artwork`. The search tool
+description also says to query Paris Musées in French. Offline tests pass (compiled with `tsc`, `node --test`).
+Live, only the Cleveland and Wellcome requests were tried: run the smoke test for the rest.
+
 **Needs Kim** (also in the plan note, section 1):
 
-- [ ] Run `npm test` on the Mac, then try the 0.3.4 bundle in Claude Desktop and merge.
+- [ ] Run `npm test` and the smoke test on the Mac, then try the 0.3.6 bundle in Claude Desktop. It holds
+  all three unmerged branches, so merging `feat/medium-in-search` merges the lot.
 - [ ] Te Papa: look at one live record's `caption`. If it repeats the credit line or runs long, remove the line in `tepapa.ts`.
 - [ ] Cleveland: read the answer to "Do open access artworks require citations?" on its open access page.
 - [ ] Wikidata and Commons: read the Commons reuse page (it did not load).

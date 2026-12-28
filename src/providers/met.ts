@@ -106,7 +106,7 @@ export const metProvider: Provider = {
     for (const r of objects) {
       if (r.status === "fulfilled") {
         const d = toDetail(r.value);
-        const { fullImageUrl, medium, dimensions, department, culture, creditLine, isPublicDomain, license, licenseUrl, accessionNumber, makers, ...compact } =
+        const { fullImageUrl, dimensions, department, culture, creditLine, isPublicDomain, license, licenseUrl, accessionNumber, makers, ...compact } =
           d;
         results.push(compact);
       }

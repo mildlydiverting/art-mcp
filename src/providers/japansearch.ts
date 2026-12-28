@@ -132,6 +132,7 @@ function toCompact(item: JpsItem): Artwork {
     ...(c.titleEn ? {} : { language: "ja" }),
     artist: contributorsOf(c).artist,
     date: dateOf(c),
+    medium: joined(c.type),
     imageUrl: first(c.contentsUrl) ?? thumbnail,
     thumbnailUrl: thumbnail,
     museumUrl: c.linkUrl || undefined,
@@ -145,7 +146,6 @@ function toDetail(item: JpsItem): ArtworkDetail {
   const code = c.contentsRightsType;
   return {
     ...toCompact(item),
-    medium: joined(c.type),
     department: c.database || undefined,
     culture: joined(c.subject),
     originPlace: joined(c.spatial),

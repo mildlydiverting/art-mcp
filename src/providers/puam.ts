@@ -114,6 +114,7 @@ function toCompact(t: PuamTombstone, id: string): Artwork {
     title: clean(t.displaytitle) ?? "Untitled",
     artist: clean(t.displaymaker),
     date: clean(t.displaydate),
+    medium: clean(t.medium),
     // Search hits do not say whether the museum withholds web use of an
     // image, so only a thumbnail is offered here. Detail applies the check.
     thumbnailUrl: base ? iiif(base, fit(THUMB_WIDTH)) : undefined,
@@ -158,7 +159,6 @@ function toDetail(o: PuamObject): ArtworkDetail {
     // record checked (16508) came to 698 x 843 pixels. No separate original is
     // offered, so there is no fullImageUrl.
     imageUrl: base ? iiif(base, "max") : undefined,
-    medium: clean(o.medium),
     dimensions: clean(o.dimensions),
     department: clean(o.department),
     culture: clean(o.displayculture),

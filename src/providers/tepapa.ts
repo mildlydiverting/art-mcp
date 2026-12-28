@@ -144,6 +144,8 @@ function toCompact(o: TepapaObject): Artwork {
     title: o.title || labels(o.isTypeOf) || "Untitled",
     artist: artistOf(o),
     date: dateOf(o),
+    medium:
+      o.isMadeOfSummary || labels(o.isMadeOf) || labels(o.productionUsedTechnique),
     imageUrl: image?.previewUrl ?? image?.thumbnailUrl,
     thumbnailUrl: image?.thumbnailUrl ?? image?.previewUrl,
     museumUrl: id ? `${ITEM_PAGE}/${encodeURIComponent(id)}` : undefined,
@@ -155,8 +157,6 @@ function toDetail(o: TepapaObject): ArtworkDetail {
   const rights = representation(o)?.rights;
   return {
     ...toCompact(o),
-    medium:
-      o.isMadeOfSummary || labels(o.isMadeOf) || labels(o.productionUsedTechnique),
     dimensions: o.observedDimension?.map((d) => d.title).filter(Boolean)[0],
     department: o.collectionLabel || o.collection,
     culture: labels(o.isTypeOf),

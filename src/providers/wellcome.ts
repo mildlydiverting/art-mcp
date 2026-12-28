@@ -22,7 +22,7 @@ const SITE = "https://wellcomecollection.org/works";
 const DESCRIPTION_LIMIT = 2_000;
 
 /** What a search or a detail fetch needs beyond the default fields. */
-const SEARCH_INCLUDE = "items,production,contributors";
+const SEARCH_INCLUDE = "items,production,contributors,genres";
 const DETAIL_INCLUDE = "items,production,contributors,genres,notes";
 
 /**
@@ -210,6 +210,7 @@ function toCompact(work: Work, source: Provider["id"]): Artwork {
     title: clean(work.title) ?? "Untitled",
     artist: artistOf(work),
     date: dateOf(work),
+    medium: mediumOf(work),
     ...imagesOf(work),
     museumUrl: `${SITE}/${encodeURIComponent(work.id)}`,
     licenseName: licenseNameOf(rightsLocation(work)),
@@ -276,7 +277,6 @@ function toDetail(work: Work, source: Provider["id"]): ArtworkDetail {
   return {
     ...toCompact(work, source),
     ...(base ? { fullImageUrl: `${base}/full/full/0/default.jpg` } : {}),
-    medium: mediumOf(work),
     // A cataloguer's physical description: extent, technique and size together,
     // e.g. "1 print : line engraving ; platemark 30 x 20 cm".
     dimensions: clean(work.physicalDescription),

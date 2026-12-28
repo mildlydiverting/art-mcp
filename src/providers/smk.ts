@@ -22,6 +22,8 @@ const SEARCH_FIELDS = [
   "artist",
   "production",
   "production_date",
+  "techniques",
+  "materials",
   "has_image",
   "image_iiif_id",
   "frontend_url",
@@ -128,6 +130,11 @@ function imagesOf(item: SmkItem): { imageUrl?: string; thumbnailUrl?: string } {
   };
 }
 
+function mediumOf(item: SmkItem): string | undefined {
+  const medium = (item.techniques?.length ? item.techniques : item.materials) ?? [];
+  return medium.length ? medium.join("; ") : undefined;
+}
+
 function toCompact(item: SmkItem): Artwork {
   const id = item.object_number ?? "";
   return {
@@ -136,6 +143,7 @@ function toCompact(item: SmkItem): Artwork {
     ...titlesOf(item),
     artist: artistOf(item),
     date: item.production_date?.[0]?.period,
+    medium: mediumOf(item),
     ...imagesOf(item),
     museumUrl: item.frontend_url,
     licenseName: rightsOf(item).licenseName,
@@ -167,12 +175,10 @@ function rightsOf(item: SmkItem) {
 }
 
 function toDetail(item: SmkItem): ArtworkDetail {
-  const medium = (item.techniques?.length ? item.techniques : item.materials) ?? [];
   const label = item.labels?.find((l) => l.text)?.text;
   const description = label?.replace(/\s+/g, " ").trim();
   return {
     ...toCompact(item),
-    medium: medium.length ? medium.join("; ") : undefined,
     dimensions: dimensionsOf(item),
     // The kind of object ("Painting", "Etching"), the nearest thing SMK has to a
     // department.

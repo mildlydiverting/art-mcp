@@ -68,6 +68,7 @@ function toCompact(a: ArticArtwork): Artwork {
     title: a.title || "Untitled",
     artist: artistOf(a.artist_display),
     date: a.date_display || undefined,
+    medium: a.medium_display || undefined,
     museumUrl: `https://www.artic.edu/artworks/${a.id}`,
     ...imageUrls(a.image_id),
     licenseName: rightsOf(a).licenseName,
@@ -88,7 +89,6 @@ function captionOf(a: ArticArtwork): string {
 function toDetail(a: ArticArtwork): ArtworkDetail {
   return {
     ...toCompact(a),
-    medium: a.medium_display || undefined,
     dimensions: a.dimensions || undefined,
     department: a.department_title || undefined,
     culture: a.place_of_origin || undefined,
@@ -109,7 +109,7 @@ export const articProvider: Provider = {
   },
 
   async search(query, limit) {
-    const fields = "id,title,artist_display,date_display,image_id,is_public_domain,copyright_notice";
+    const fields = "id,title,artist_display,date_display,image_id,medium_display,is_public_domain,copyright_notice";
     const url = `${BASE}/artworks/search?q=${encodeURIComponent(
       query,
     )}&limit=${limit}&fields=${fields}`;

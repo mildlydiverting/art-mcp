@@ -197,6 +197,11 @@ function toCompact(row: EdanRow): Artwork {
     title: row.title || "Untitled",
     artist: artistOf(row),
     date: freetext(row, "date")[0]?.content || undefined,
+    // Prefer a stated medium; object_type ("Masks") is a shape, not a material,
+    // so it is only a fallback.
+    medium:
+      labelled(row, "physicalDescription", "Medium", "Materials", "Material") ??
+      structured(row, "object_type"),
     ...imagesOf(row),
     museumUrl: museumUrlOf(row),
     licenseName: rightsOf(row).licenseName,
@@ -209,11 +214,6 @@ function toDetail(row: EdanRow): ArtworkDetail {
   return {
     ...toCompact(row),
     fullImageUrl: fullImageOf(row),
-    // Prefer a stated medium; object_type ("Masks") is a shape, not a material,
-    // so it is only a fallback.
-    medium:
-      labelled(row, "physicalDescription", "Medium", "Materials", "Material") ??
-      structured(row, "object_type"),
     dimensions: labelled(row, "physicalDescription", "Dimensions", "Measurements"),
     department: row.unitCode || row.content?.descriptiveNonRepeating?.unit_code,
     // indexedStructured.topic is subject matter ("Antelope", "Men") — reading it

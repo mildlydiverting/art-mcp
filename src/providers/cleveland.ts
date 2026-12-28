@@ -56,7 +56,7 @@ function artistOf(creators: ClevelandCreator[] = []): string | undefined {
 }
 
 // Search asks only for what toCompact reads. Biographies still arrive, inside `creators`.
-const SEARCH_FIELDS = "title,creation_date,creators,images,url,share_license_status,copyright";
+const SEARCH_FIELDS = "title,creation_date,technique,creators,images,url,share_license_status,copyright";
 
 /**
  * The museum's life story of the first artist. Left out when the work is only
@@ -84,6 +84,7 @@ function toCompact(a: ClevelandArtwork): Artwork {
     title: a.title || "Untitled",
     artist: artistOf(a.creators),
     date: a.creation_date || undefined,
+    medium: a.technique || undefined,
     imageUrl: a.images?.web?.url ?? a.images?.print?.url ?? a.images?.full?.url,
     thumbnailUrl: a.images?.web?.url,
     museumUrl: a.url || undefined,
@@ -95,7 +96,6 @@ function toDetail(a: ClevelandArtwork): ArtworkDetail {
   return {
     ...toCompact(a),
     artistBiography: biographyOf(a.creators),
-    medium: a.technique || undefined,
     dimensions: a.measurements || undefined,
     department: a.department || undefined,
     culture: a.culture?.join(", ") || undefined,

@@ -91,6 +91,9 @@ function toCompact(o: RisdObject): Artwork {
     title: text(o.title) ?? "Untitled",
     artist: artistOf(o),
     date: text(o.dating),
+    medium:
+      text(o.mediumTechnique) ??
+      (o.medium?.length ? o.medium.join("; ") : undefined),
     // No image: see the note at the top of the file.
     museumUrl: text(o.url),
     licenseName: { true: "Public domain", false: "Not public domain" }[String(flag(o.publicDomain))],
@@ -102,9 +105,6 @@ function toDetail(o: RisdObject): ArtworkDetail {
   const isPublicDomain = flag(o.publicDomain);
   return {
     ...toCompact(o),
-    medium:
-      text(o.mediumTechnique) ??
-      (o.medium?.length ? o.medium.join("; ") : undefined),
     dimensions: text(o.dimensions),
     department: o.type?.length ? o.type.join("; ") : undefined,
     culture: text(o.culture),

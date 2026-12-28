@@ -260,6 +260,7 @@ function toCompact(
     title: titleOf(o),
     artist: artistOf(o),
     date: dateOf(o),
+    medium: statement(o, AAT.materialStatement) ?? mediumOf(o),
     imageUrl: iiifAtWidth(image.url, FULL_WIDTH),
     thumbnailUrl: iiifAtWidth(image.url, THUMB_WIDTH),
     museumUrl: museumUrlOf(o),
@@ -344,7 +345,6 @@ export const rijksmuseumProvider: Provider = {
     const rights = rightsFromUri(image.rights);
     const detail: ArtworkDetail = {
       ...toCompact(o, id, image),
-      medium: statement(o, AAT.materialStatement) ?? mediumOf(o),
       dimensions: statement(o, AAT.dimensionStatement) ?? dimensionsOf(o),
       department: galleryOf(o),
       creditLine: statement(o, AAT.creditLine),

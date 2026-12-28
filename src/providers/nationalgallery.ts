@@ -39,6 +39,8 @@ const SEARCH_FIELDS = [
   "creation.attribution.value",
   "creation.maker.summary.title",
   "creation.date.value",
+  "material.type",
+  "material.value",
   "multimedia.@admin.uid",
   "access.media.public_image",
 ];
@@ -138,6 +140,7 @@ function toCompact(r: CiimRecord): Artwork {
     title: titleOf(r),
     artist: artistOf(r),
     date: r.creation?.[0]?.date?.[0]?.value,
+    medium: mediumOf(r),
     ...imagesOf(r),
     // The Gallery licenses its images, and flags the ones it may show.
     licenseName: r.access?.media?.public_image === true ? "CC BY-NC-ND 4.0" : undefined,
@@ -148,7 +151,6 @@ function toCompact(r: CiimRecord): Artwork {
 function toDetail(r: CiimRecord): ArtworkDetail {
   return {
     ...toCompact(r),
-    medium: mediumOf(r),
     dimensions: r.measurements?.[0]?.display,
     department: typedValue(r.category, "department"),
     originPlace: r.creation?.[0]?.place?.[0]?.summary?.title,

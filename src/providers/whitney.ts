@@ -89,6 +89,7 @@ function toCompact(r: WhitneyResource): Artwork {
     title: a.title || "Untitled",
     artist: a.display_artist_text || undefined,
     date: a.display_date || undefined,
+    medium: a.medium || undefined,
     imageUrl: image,
     thumbnailUrl: image,
     museumUrl: `${WORK_PAGE}/${encodeURIComponent(String(r.id))}`,
@@ -101,7 +102,6 @@ function toDetail(r: WhitneyResource): ArtworkDetail {
   const notice = rightsNotice(a);
   return {
     ...toCompact(r),
-    medium: a.medium || undefined,
     dimensions: plain(a.dimensions, "; "),
     // The Whitney's own `department` is an administrative bucket ("collection",
     // "artport"); the classification ("Photographs", "Drawings") is the closer
