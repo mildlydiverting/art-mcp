@@ -12,6 +12,7 @@ interface ClevelandCreator {
   description: string;
   /** "studio of", "follower of", "after"; or "and" before a second creator. */
   qualifier?: string | null;
+  biography?: string | null;
 }
 
 interface ClevelandArtwork {
@@ -54,6 +55,18 @@ function artistOf(creators: ClevelandCreator[] = []): string | undefined {
   );
 }
 
+// Search asks only for what toCompact reads. Biographies still arrive, inside `creators`.
+const SEARCH_FIELDS = "title,creation_date,creators,images,url,share_license_status,copyright";
+
+/**
+ * The museum's life story of the first artist. Left out when the work is only
+ * "after", "follower of" and the like, so it is not read as the maker's own.
+ */
+function biographyOf(creators: ClevelandCreator[] = []): string | undefined {
+  const [first] = creators;
+  return (!first?.qualifier && first?.biography?.trim()) || undefined;
+}
+
 const TERMS = "https://www.clevelandart.org/open-access";
 
 function rightsOf(a: ClevelandArtwork): Rights & { license?: string } {
@@ -81,6 +94,7 @@ function toCompact(a: ClevelandArtwork): Artwork {
 function toDetail(a: ClevelandArtwork): ArtworkDetail {
   return {
     ...toCompact(a),
+    artistBiography: biographyOf(a.creators),
     medium: a.technique || undefined,
     dimensions: a.measurements || undefined,
     department: a.department || undefined,
@@ -104,7 +118,7 @@ export const clevelandProvider: Provider = {
   async search(query, limit) {
     const url = `${BASE}?q=${encodeURIComponent(
       query,
-    )}&has_image=1&limit=${limit}`;
+    )}&has_image=1&limit=${limit}&fields=${SEARCH_FIELDS}`;
     const res = await getJson<ClevelandListResponse>(url);
     return (res.data ?? []).map(toCompact);
   },

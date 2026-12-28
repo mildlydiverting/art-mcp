@@ -95,6 +95,8 @@ export interface ArtworkDetail extends Artwork {
   institutionLocation?: string;
   /** Set when names can be given better than by reading `artist`. */
   makers?: Maker[];
+  /** The source's own account of the artist's life. Only on the full record. */
+  artistBiography?: string;
   description?: string;
 }
 

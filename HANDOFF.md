@@ -326,6 +326,10 @@ As of 2026-12-27 (version 0.3.3), in order:
    live record. Wording was read through a page-summary tool, so confirm the
    marked (†) lines. The test runner's esbuild is a Mac build: tests were run by compiling
    with `tsc` and `node --test` (104 pass); Kim should run `npm test` on the Mac.
+**Cleveland API 5.0** (`feat/cleveland-biography`, 0.3.5, cut from `feat/credit-wording`):
+nothing broke. Search now asks for fewer fields, and `get_artwork` returns `artistBiography`
+where Cleveland has one. Other sources have no biography yet.
+
 **Needs Kim** (also in the plan note, section 1):
 
 - [ ] Run `npm test` on the Mac, then try the 0.3.4 bundle in Claude Desktop and merge.

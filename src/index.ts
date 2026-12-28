@@ -60,6 +60,7 @@ server.registerTool(
       "Search museum collections for artworks. Returns compact results including a `source` and `id` used with get_artwork or get_artwork_image.\n\n" +
       "IMPORTANT — this matches keywords against catalog metadata; it is not semantic search. Artist names, titles, cultures, and periods work well. Descriptions of subject matter work badly: a query like 'man crossing a bridge' matches any record containing 'man', 'bridge', or names like 'Bridges' and 'Cross', and buries the relevant results.\n\n" +
       "So translate the user's intent into catalog vocabulary before calling. If you can name a likely artist, school, or title from your own knowledge, search for that instead — e.g. prefer 'Hokusai' or 'Hiroshige Tokaido' over 'japanese painting of a bridge'. Searching a subject phrase directly is a last resort; if you must, use one or two distinctive nouns rather than a sentence.\n\n" +
+      "Results are deliberately brief. For more about a work or its artist, call get_artwork: it returns the full record, and for some Cleveland works an `artistBiography`.\n\n" +
       "Results are ordered by each museum's own relevance ranking, which is often weak — scan the whole list rather than assuming the first hit is best.\n\n" +
       "CHOOSING A SOURCE. 'all' is a fine default, but naming a source is much better when the work has an obvious home. Eleven of the twenty-two sources hold mostly Western art (met, artic, cleveland, harvard, rijksmuseum, nationalgallery, whitney, smk, getty, risd, parismusees); for anything else, reach for these first:\n" +
       "- Japanese art and objects → 'japansearch' (Japan's national aggregator), then 'vam', 'met'\n" +
@@ -144,7 +145,7 @@ server.registerTool(
   {
     title: "Get artwork details",
     description:
-      "Fetch full catalog details for a single artwork by its source and id (as returned by search_artworks) — medium, dimensions, department, culture, where it was made, credit line, and rights where the museum publishes them. Use this to confirm attribution or rights before relying on a work, since search results carry only a summary.\n\n" +
+      "Fetch full catalog details for a single artwork by its source and id (as returned by search_artworks) — medium, dimensions, department, culture, where it was made, credit line, and rights where the museum publishes them. Use this to confirm attribution or rights before relying on a work, since search results carry only a summary. It can also go deeper on the artist: for some Cleveland works `artistBiography` holds the museum's account of their life.\n\n" +
       "Rights come back in two fields: `isPublicDomain` is a boolean and is only set when the source states it outright, while `license` carries the source's own wording (e.g. 'CC0', 'CC BY-NC-SA', 'In copyright'). Prefer `license` when advising on reuse — an absent `isPublicDomain` means unknown, not free. `licenseName` is a short name for the image's rights.\n\n" +
       "`citation` holds two ready-made credits, `tasl` and `credit`. Copy them exactly; do not reword or fill in missing parts. For other styles use format_citation.",
     inputSchema: {

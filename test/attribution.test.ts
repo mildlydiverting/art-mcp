@@ -56,6 +56,19 @@ describe("attribution wording is kept", () => {
   });
 });
 
+describe("Cleveland biography", () => {
+  const biography = async (qualifier: string | null) => {
+    const creators = [{ qualifier, description: "Rembrandt", biography: "Born in Leiden." }];
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ data: { id: 1, title: "t", creators } }))) as typeof fetch;
+    return (await getProvider("cleveland")?.getArtwork("1"))?.artistBiography;
+  };
+  it("is given for the artist, not for someone working after them", async () => {
+    assert.equal(await biography(null), "Born in Leiden.");
+    assert.equal(await biography("follower of"), undefined);
+  });
+});
+
 describe("Getty dates", () => {
   it("shows years before 1 AD as BC", async () => {
     const o = { value: "https://data.getty.edu/museum/collection/object/b3d19ce7-fcc6-4ea8-a0bc-f39a800e2e8c" };
