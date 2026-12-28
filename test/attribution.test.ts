@@ -63,6 +63,16 @@ describe("Cleveland biography", () => {
       new Response(JSON.stringify({ data: { id: 1, title: "t", creators } }))) as typeof fetch;
     return (await getProvider("cleveland")?.getArtwork("1"))?.artistBiography;
   };
+  it("does not limit search to works with images", async () => {
+    let asked = "";
+    globalThis.fetch = (async (url: string) => {
+      asked = String(url);
+      return new Response(JSON.stringify({ data: [{ id: 1, title: "t", images: {} }] }));
+    }) as typeof fetch;
+    const [work] = (await getProvider("cleveland")?.search("picasso", 1)) ?? [];
+    assert.doesNotMatch(asked, /has_image/);
+    assert.equal(work.imageUrl, undefined);
+  });
   it("is given for the artist, not for someone working after them", async () => {
     assert.equal(await biography(null), "Born in Leiden.");
     assert.equal(await biography("follower of"), undefined);

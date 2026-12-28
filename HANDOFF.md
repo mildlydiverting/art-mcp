@@ -328,7 +328,8 @@ As of 2026-12-27 (version 0.3.3), in order:
    with `tsc` and `node --test` (104 pass); Kim should run `npm test` on the Mac.
 **Cleveland API 5.0** (`feat/cleveland-biography`, 0.3.5, cut from `feat/credit-wording`):
 nothing broke. Search now asks for fewer fields, and `get_artwork` returns `artistBiography`
-where Cleveland has one. Other sources have no biography yet.
+where Cleveland has one. Other sources have no biography yet. Search no longer sends
+`has_image=1` (which also limited it to CC0), so it returns works without images too.
 
 **Needs Kim** (also in the plan note, section 1):
 
