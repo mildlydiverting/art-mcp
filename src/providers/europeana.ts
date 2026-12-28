@@ -227,7 +227,7 @@ function makeProvider(
       return apiKey() !== undefined;
     },
 
-    async search(query, limit) {
+    async search(query, limit, { withImages } = {}) {
       const key = apiKey();
       if (!key) throw new Error("EUROPEANA_API_KEY is not set");
       const params = new URLSearchParams({
@@ -235,9 +235,9 @@ function makeProvider(
         rows: String(limit),
         profile: "standard",
       });
-      // One kind of media, and only records with a file behind them.
+      // One kind of media; when images are wanted, only records with a file behind them.
       params.append("qf", typeFilter);
-      params.append("qf", "MEDIA:true");
+      if (withImages) params.append("qf", "MEDIA:true");
       // The key goes in a header so it never appears in a URL.
       const res = await getJson<SearchResponse>(
         `${BASE}/search.json?${params}`,

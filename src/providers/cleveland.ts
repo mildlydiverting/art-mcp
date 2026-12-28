@@ -115,10 +115,10 @@ export const clevelandProvider: Provider = {
     return true;
   },
 
-  async search(query, limit) {
+  async search(query, limit, { withImages } = {}) {
     const url = `${BASE}?q=${encodeURIComponent(
       query,
-    )}&limit=${limit}&fields=${SEARCH_FIELDS}`;
+    )}&limit=${limit}&fields=${SEARCH_FIELDS}${withImages ? "&has_image=1" : ""}`;
     const res = await getJson<ClevelandListResponse>(url);
     return (res.data ?? []).map(toCompact);
   },

@@ -185,10 +185,10 @@ export const vamProvider: Provider = {
     return true;
   },
 
-  async search(query, limit) {
+  async search(query, limit, { withImages } = {}) {
     const url = `${BASE}/objects/search?q=${encodeURIComponent(
       query,
-    )}&images_exist=true&page_size=${limit}`;
+    )}&page_size=${limit}${withImages ? "&images_exist=true" : ""}`;
     const res = await getJson<VamSearchResponse>(url);
     return (res.records ?? []).map(toCompact);
   },

@@ -60,6 +60,7 @@ server.registerTool(
       "Search museum collections for artworks. Returns compact results including a `source` and `id` used with get_artwork or get_artwork_image.\n\n" +
       "IMPORTANT — this matches keywords against catalog metadata; it is not semantic search. Artist names, titles, cultures, and periods work well. Descriptions of subject matter work badly: a query like 'man crossing a bridge' matches any record containing 'man', 'bridge', or names like 'Bridges' and 'Cross', and buries the relevant results.\n\n" +
       "So translate the user's intent into catalog vocabulary before calling. If you can name a likely artist, school, or title from your own knowledge, search for that instead — e.g. prefer 'Hokusai' or 'Hiroshige Tokaido' over 'japanese painting of a bridge'. Searching a subject phrase directly is a last resort; if you must, use one or two distinctive nouns rather than a sentence.\n\n" +
+      "TWO SEARCH MODES, set with `mode`. 'records' (the default) finds records of works of art, with or without images. 'with_images' finds only works that have an image: use it whenever the user wants to see works. An image may still be restricted or fail to load. 'risd' and 'mds' search results never carry images, so 'with_images' returns nothing from them.\n\n" +
       "Results are deliberately brief. For more about a work or its artist, call get_artwork: it returns the full record, and for some Cleveland works an `artistBiography`.\n\n" +
       "Results are ordered by each museum's own relevance ranking, which is often weak — scan the whole list rather than assuming the first hit is best.\n\n" +
       "CHOOSING A SOURCE. 'all' is a fine default, but naming a source is much better when the work has an obvious home. Eleven of the twenty-two sources hold mostly Western art (met, artic, cleveland, harvard, rijksmuseum, nationalgallery, whitney, smk, getty, risd, parismusees); for anything else, reach for these first:\n" +
@@ -98,9 +99,16 @@ server.registerTool(
         .max(50)
         .optional()
         .describe("Max results per source (default 10)."),
+      mode: z
+        .enum(["records", "with_images"])
+        .optional()
+        .describe(
+          "'records' (default): find records of works of art, with or without images. 'with_images': only works that have an image.",
+        ),
     },
   },
-  async ({ query, source, limit }) => {
+  async ({ query, source, limit, mode }) => {
+    const withImages = mode === "with_images";
     const perSource = limit ?? 10;
     const targets =
       !source || source === "all"
@@ -118,14 +126,17 @@ server.registerTool(
     }
 
     const settled = await Promise.allSettled(
-      targets.map((p) => p.search(query, perSource)),
+      targets.map((p) => p.search(query, perSource, { withImages })),
     );
 
     const results: Artwork[] = [];
     const errors: string[] = [];
     settled.forEach((r, i) => {
       if (r.status === "fulfilled") {
-        results.push(...r.value);
+        // Not every source can filter at its end, so check here too.
+        results.push(
+          ...(withImages ? r.value.filter((w) => w.thumbnailUrl ?? w.imageUrl) : r.value),
+        );
       } else {
         errors.push(`${targets[i].id}: ${r.reason?.message ?? r.reason}`);
       }

@@ -186,12 +186,12 @@ export const tepapaProvider: Provider = {
     return apiKey() !== undefined;
   },
 
-  async search(query, limit) {
+  async search(query, limit, { withImages } = {}) {
     const key = apiKey();
     if (!key) throw new Error("TEPAPA_API_KEY is not set");
     // The index mixes collection objects with publications, topics and people,
     // so a bare keyword returns books *about* korowai above any actual cloak.
-    const q = `(${query}) AND type:Object AND _exists_:hasRepresentation`;
+    const q = `(${query}) AND type:Object${withImages ? " AND _exists_:hasRepresentation" : ""}`;
     const url = `${BASE}/search?q=${encodeURIComponent(q)}&size=${limit}`;
     const res = await getJson<TepapaSearchResponse>(url, {
       headers: headers(key),

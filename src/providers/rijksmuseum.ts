@@ -276,14 +276,14 @@ export const rijksmuseumProvider: Provider = {
     return true;
   },
 
-  async search(query, limit) {
+  async search(query, limit, { withImages } = {}) {
     // There is no free-text parameter, so fan the keyword across the fields
     // that do accept one and merge, preserving field order as a crude ranking.
     const pages = await Promise.allSettled(
       QUERY_FIELDS.map((field) => {
         const url = `${SEARCH}?${field}=${encodeURIComponent(
           query,
-        )}&imageAvailable=true`;
+        )}${withImages ? "&imageAvailable=true" : ""}`;
         return getJson<SearchResponse>(url);
       }),
     );

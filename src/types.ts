@@ -100,6 +100,11 @@ export interface ArtworkDetail extends Artwork {
   description?: string;
 }
 
+export interface SearchOptions {
+  /** Return only works with an image. Off by default: search finds records. */
+  withImages?: boolean;
+}
+
 /** Common interface every museum provider implements. */
 export interface Provider {
   readonly id: Source;
@@ -111,6 +116,6 @@ export interface Provider {
   readonly onlyWhenNamed?: boolean;
   /** Whether the provider can currently be queried (e.g. required key present). */
   isAvailable(): boolean;
-  search(query: string, limit: number): Promise<Artwork[]>;
+  search(query: string, limit: number, options?: SearchOptions): Promise<Artwork[]>;
   getArtwork(id: string): Promise<ArtworkDetail>;
 }

@@ -63,16 +63,6 @@ describe("Cleveland biography", () => {
       new Response(JSON.stringify({ data: { id: 1, title: "t", creators } }))) as typeof fetch;
     return (await getProvider("cleveland")?.getArtwork("1"))?.artistBiography;
   };
-  it("does not limit search to works with images", async () => {
-    let asked = "";
-    globalThis.fetch = (async (url: string) => {
-      asked = String(url);
-      return new Response(JSON.stringify({ data: [{ id: 1, title: "t", images: {} }] }));
-    }) as typeof fetch;
-    const [work] = (await getProvider("cleveland")?.search("picasso", 1)) ?? [];
-    assert.doesNotMatch(asked, /has_image/);
-    assert.equal(work.imageUrl, undefined);
-  });
   it("is given for the artist, not for someone working after them", async () => {
     assert.equal(await biography(null), "Born in Leiden.");
     assert.equal(await biography("follower of"), undefined);
@@ -87,4 +77,36 @@ describe("Getty dates", () => {
     const [work] = (await getProvider("getty")?.search("kylix", 1)) ?? [];
     assert.equal(work.date, "490 BC");
   });
+});
+
+describe("search modes", () => {
+  const asked = async (source: Source, withImages?: boolean) => {
+    const urls: string[] = [];
+    globalThis.fetch = (async (url: string) => {
+      urls.push(decodeURIComponent(String(url)));
+      return new Response("{}");
+    }) as typeof fetch;
+    process.env.HARVARD_API_KEY = "k";
+    await getProvider(source)?.search("picasso", 1, { withImages });
+    return urls.join("\n");
+  };
+  const filters: [Source, RegExp][] = [
+    ["cleveland", /has_image=1/],
+    ["met", /hasImages=true/],
+    ["harvard", /hasimage=1/],
+    ["vam", /images_exist=true/],
+    ["japansearch", /f-contents=image/],
+    ["rijksmuseum", /imageAvailable=true/],
+  ];
+  it("wikidata requires an image only when asked", async () => {
+    const required = /\?hit \.\s+\?item wdt:P18 \?image \./;
+    assert.doesNotMatch(await asked("wikidata"), required);
+    assert.match(await asked("wikidata", true), required);
+  });
+  for (const [source, filter] of filters) {
+    it(`${source} filters for images only when asked`, async () => {
+      assert.doesNotMatch(await asked(source), filter);
+      assert.match(await asked(source, true), filter);
+    });
+  }
 });

@@ -78,12 +78,12 @@ export const harvardProvider: Provider = {
     return apiKey() !== undefined;
   },
 
-  async search(query, limit) {
+  async search(query, limit, { withImages } = {}) {
     const key = apiKey();
     if (!key) throw new Error("HARVARD_API_KEY is not set");
     const url = `${BASE}/object?apikey=${key}&q=${encodeURIComponent(
       query,
-    )}&size=${limit}&hasimage=1&sort=rank`;
+    )}&size=${limit}&sort=rank${withImages ? "&hasimage=1" : ""}`;
     const res = await getJson<HarvardSearchResponse>(url, { secret: key });
     return (res.records ?? []).map(toCompact);
   },

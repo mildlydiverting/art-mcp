@@ -172,11 +172,11 @@ export const japanSearchProvider: Provider = {
     return true;
   },
 
-  async search(query, limit) {
-    // f-contents=image keeps text-only archival records out of an image search.
+  async search(query, limit, { withImages } = {}) {
+    // f-contents=image keeps text-only archival records out when images are wanted.
     const url = `${SEARCH}?keyword=${encodeURIComponent(
       query,
-    )}&size=${limit}&f-contents=image`;
+    )}&size=${limit}${withImages ? "&f-contents=image" : ""}`;
     const res = await getJson<JpsSearchResponse>(url);
     return (res.list ?? []).map(toCompact);
   },

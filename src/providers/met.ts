@@ -95,9 +95,9 @@ export const metProvider: Provider = {
     return true;
   },
 
-  async search(query, limit) {
+  async search(query, limit, { withImages } = {}) {
     // /v1/search was retired on 2026-10-01; v1.1 is Elastic-backed and paginated.
-    const url = `${BASE_V11}/search?hasImages=true&q=${encodeURIComponent(query)}&limit=${limit}`;
+    const url = `${BASE_V11}/search?q=${encodeURIComponent(query)}&limit=${limit}${withImages ? "&hasImages=true" : ""}`;
     const res = await getJson<MetSearchResponse>(url);
     const ids = (res.objectIDs ?? []).slice(0, limit);
     // The search endpoint returns only IDs; hydrate each in parallel.

@@ -52,7 +52,7 @@
     },
     {
       "name": "search_artworks",
-      "description": "Keyword search across one or all museum sources. Returns compact results with a source and id for the other tools."
+      "description": "Search one or all museum sources in one of two modes: find records of works of art, or only those with images. Returns compact results with a source and id for the other tools."
     },
     {
       "name": "get_artwork",

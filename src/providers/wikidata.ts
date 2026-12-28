@@ -77,10 +77,11 @@ async function runQuery<K extends string>(
  *
  * Deliberately no `wdt:P31/wdt:P279* wd:Q838948` class filter — the transitive
  * subclass walk pushes this query past the query service's timeout on anything
- * but the smallest result sets. Requiring a creator (P170) and an image (P18)
- * is a cheaper filter that keeps out almost everything that is not a work.
+ * but the smallest result sets. Requiring a creator (P170) is a cheaper filter
+ * that keeps out almost everything that is not a work. An image (P18) is only
+ * required when images are asked for.
  */
-function searchQuery(query: string, limit: number): string {
+function searchQuery(query: string, limit: number, withImages: boolean): string {
   return `
 SELECT ?item ?itemLabel ?creatorLabel ?image ?inception WHERE {
   SERVICE wikibase:mwapi {
@@ -91,7 +92,7 @@ SELECT ?item ?itemLabel ?creatorLabel ?image ?inception WHERE {
     ?hit wikibase:apiOutputItem mwapi:item .
   }
   ?item wdt:P170 ?hit .
-  ?item wdt:P18 ?image .
+  ${withImages ? "?item wdt:P18 ?image ." : "OPTIONAL { ?item wdt:P18 ?image . }"}
   OPTIONAL { ?item wdt:P170 ?creator . }
   OPTIONAL { ?item wdt:P571 ?inception . }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "${LANGUAGES}". }
@@ -136,8 +137,8 @@ export const wikidataProvider: Provider = {
     return true;
   },
 
-  async search(query, limit) {
-    const bindings = await runQuery<SearchKey>(searchQuery(query, limit));
+  async search(query, limit, { withImages } = {}) {
+    const bindings = await runQuery<SearchKey>(searchQuery(query, limit, Boolean(withImages)));
 
     const seen = new Set<string>();
     const results: Artwork[] = [];

@@ -171,7 +171,7 @@ async function checkProvider(provider: Provider): Promise<SourceResult> {
   // --- search ---
   let results;
   try {
-    const [found, ms] = await attempt(() => provider.search(QUERIES[source], 10));
+    const [found, ms] = await attempt(() => provider.search(QUERIES[source], 10, { withImages: true }));
     results = found;
     if (found.length === 0) {
       record("search", "fail", ms, `"${QUERIES[source]}" returned 0 results`);

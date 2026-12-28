@@ -243,18 +243,18 @@ export const smithsonianProvider: Provider = {
     return apiKey() !== undefined;
   },
 
-  async search(query, limit) {
+  async search(query, limit, { withImages } = {}) {
     const key = apiKey();
     if (!key) throw new Error("SMITHSONIAN_API_KEY is not set");
-    // Most of the index is specimens and archival records with no picture;
-    // without this filter an image search mostly returns things to read.
+    // Most of the index is specimens and archival records with no picture, so
+    // asking for images narrows it a great deal.
     //
     // Join with AND rather than wrapping the caller's query in parentheses.
     // EDAN loosens a parenthesised group containing both free text and a field
     // term into something OR-like: `(Nasca vessel unit_code:NMAI) AND ...`
     // matches 283k records across the whole institution and silently drops the
     // unit filter, while the AND-joined form returns 17, all of them NMAI.
-    const q = `${query} AND online_media_type:"Images"`;
+    const q = withImages ? `${query} AND online_media_type:"Images"` : query;
     const url = `${BASE}/search?q=${encodeURIComponent(
       q,
     )}&rows=${limit}&api_key=${encodeURIComponent(key)}`;
