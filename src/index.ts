@@ -2,6 +2,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import { getArtist } from "./lib/artist.js";
 import { CITATION_STYLES, citationNotes, cite, type CitationStyle } from "./lib/citation.js";
 import { fetchImage } from "./lib/image.js";
 import { availableProviders, getProvider, providers } from "./providers/index.js";
@@ -61,7 +62,7 @@ server.registerTool(
       "IMPORTANT — this matches keywords against catalog metadata; it is not semantic search. Artist names, titles, cultures, and periods work well. Descriptions of subject matter work badly: a query like 'man crossing a bridge' matches any record containing 'man', 'bridge', or names like 'Bridges' and 'Cross', and buries the relevant results.\n\n" +
       "So translate the user's intent into catalog vocabulary before calling. If you can name a likely artist, school, or title from your own knowledge, search for that instead — e.g. prefer 'Hokusai' or 'Hiroshige Tokaido' over 'japanese painting of a bridge'. Searching a subject phrase directly is a last resort; if you must, use one or two distinctive nouns rather than a sentence.\n\n" +
       "TWO SEARCH MODES, set with `mode`. 'records' (the default) finds records of works of art, with or without images. 'with_images' finds only works that have an image: use it whenever the user wants to see works. An image may still be restricted or fail to load. 'risd' and 'mds' search results never carry images, so 'with_images' returns nothing from them.\n\n" +
-      "Results are deliberately brief. For more about a work or its artist, call get_artwork: it returns the full record, and for some Cleveland works an `artistBiography`.\n\n" +
+      "Results are deliberately brief. For more about a work or its artist, call get_artwork: it returns the full record, and for some Cleveland works an `artistBiography`. For the artist alone, call get_artist.\n\n" +
       "Results are ordered by each museum's own relevance ranking, which is often weak — scan the whole list rather than assuming the first hit is best.\n\n" +
       "CHOOSING A SOURCE. 'all' is a fine default, but naming a source is much better when the work has an obvious home. Eleven of the twenty-two sources hold mostly Western art (met, artic, cleveland, harvard, rijksmuseum, nationalgallery, whitney, smk, getty, risd, parismusees); for anything else, reach for these first:\n" +
       "- Japanese art and objects → 'japansearch' (Japan's national aggregator), then 'vam', 'met'\n" +
@@ -219,6 +220,31 @@ server.registerTool(
       return errorResult(
         `Failed to cite ${source}/${id}: ${err instanceof Error ? err.message : String(err)}`,
       );
+    }
+  },
+);
+
+// --- get_artist -------------------------------------------------------------
+server.registerTool(
+  "get_artist",
+  {
+    title: "Look up an artist",
+    description:
+      "Look up one artist in Wikidata and Getty's Union List of Artist Names (ULAN): summary, biography, birth and death, nationality, roles, movements, teachers, students, family, patrons and other names. Give a name, a wikidataId or a ulanId.\n\n" +
+      "If several people match a name, you get `candidates` instead: ask the user which one, or pick only when their question makes it plain, then call again with that wikidataId.\n\n" +
+      "Fields hold each source's answer separately. Where `wikidata` and `ulan` differ, say so rather than merging them. Relationships are passed on as recorded and can be wrong, so question any that looks impossible.",
+    inputSchema: {
+      name: z.string().min(1).optional().describe("The artist's name, e.g. 'Henri Matisse'."),
+      wikidataId: z.string().regex(/^Q\d+$/).optional().describe("Wikidata item id."),
+      ulanId: z.string().regex(/^\d+$/).optional().describe("ULAN id, e.g. '500017300'."),
+    },
+  },
+  async ({ name, wikidataId, ulanId }) => {
+    if (!name && !wikidataId && !ulanId) return errorResult("Give a name, a wikidataId or a ulanId.");
+    try {
+      return textResult(await getArtist({ name, wikidataId, ulanId }));
+    } catch (err) {
+      return errorResult(`Failed to look up the artist: ${err instanceof Error ? err.message : String(err)}`);
     }
   },
 );

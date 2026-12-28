@@ -7,6 +7,11 @@ timestamp: 2026-12-26T18:53:38+00:00
 Where each source states its terms, what they say, and what art-mcp reads. This is a guide,
 not legal advice: follow the link, and check the record, before you reuse anything.
 
+`get_artist` is not a museum source, so it has no row below. It reads Wikidata (CC0) and Getty's
+Union List of Artist Names, which Getty's [developer docs](https://data.getty.edu/vocabularies/docs/)
+give as CC0 (checked 2026-12-28). Credit is asked as a courtesy. Some older Getty pages still
+name the earlier ODC-By licence.
+
 art-mcp doesn't hide works because of their licence. It passes on the museum's own rights
 wording and credit line, where the museum gives them.
 

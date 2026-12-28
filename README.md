@@ -190,6 +190,7 @@ to be the slowest source in an all-museum search.
   - `records` (default): find records of works of art, with or without images.
   - `with_images`: only works that have an image.
 - **`get_artwork`** `{ source, id }` — full metadata for one artwork, including the artist's biography for some Cleveland works.
+- **`get_artist`** `{ name | wikidataId | ulanId }` — one artist from Wikidata and Getty's [Union List of Artist Names](https://www.getty.edu/research/tools/vocabularies/ulan/) (ULAN): biography, dates, teachers, students, family and patrons. Where the two differ, both are shown. If several people match, it returns a short list to choose from. ULAN relationships are passed on as recorded and can be wrong.
 - **`get_artwork_image`** `{ source, id }` — downloads the image and returns it so the model can actually see it, with a citation, credit line and rights.
 - **`format_citation`** `{ source, id, style? }` — a citation to copy and paste: `tasl` (artist, date, title, source, licence), `credit` (the museum's credit line), `markdown` (a house mix of APA and Harvard), `bibtex` or `csl-json`. It never guesses rights or which part of a name is the surname.
 
@@ -338,7 +339,8 @@ which covers RISD's websites unless a unit's own site says otherwise.
 
 ### `getty`
 
-J. Paul Getty Museum: [Privacy Policy](https://www.getty.edu/legal/privacy/)
+J. Paul Getty Museum: [Privacy Policy](https://www.getty.edu/legal/privacy/). `get_artist` also
+asks Getty for artist records, and Wikidata for artist facts.
 
 ### `vam`
 

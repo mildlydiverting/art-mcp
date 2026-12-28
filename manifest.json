@@ -59,6 +59,10 @@
       "description": "Full catalogue details for one artwork: medium, dimensions, culture, credit line, and the museum's own licence wording."
     },
     {
+      "name": "get_artist",
+      "description": "Look up an artist in Wikidata and Getty ULAN: biography, dates, teachers, students, family and patrons."
+    },
+    {
       "name": "format_citation",
       "description": "A citation to copy and paste: artist, date, title, source and licence; the museum's credit line; a house Markdown style; BibTeX; or CSL-JSON."
     },
