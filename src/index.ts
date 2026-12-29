@@ -258,7 +258,7 @@ server.registerTool(
     title: "Get artwork image",
     description:
       "Download the image for a single artwork (by source and id) and return it so it can actually be viewed, plus a caption with a citation, the museum's credit and the image rights. Always show the citation and rights with the image, exactly as given. Use this whenever the user wants to see a work, or when you need to judge what a work actually depicts rather than trusting its title.\n\n" +
-      "Not every record has an image, and the Art Institute ('artic') serves images from a host behind a bot challenge, so those usually fail with a 403 — prefer another source when you need to display something, and fall back to the museumUrl from search results if an image cannot be fetched.",
+      "Not every record has an image; if one cannot be fetched, give the museumUrl from search results instead.\n\nMAKING A WEB PAGE OR HTML FILE: do not assume an imageUrl will load there. The Art Institute of Chicago ('artic') blocks images linked from any other page, though this tool can fetch them. For 'artic', put the image data this tool returns inside the file (a data: URL). If you cannot save that data, say so and link to the museumUrl; do not leave a picture that will show blank.",
     inputSchema: {
       source: sourceEnum.describe("The museum source the artwork belongs to."),
       id: z.string().min(1).describe("The provider-native artwork id from search results."),

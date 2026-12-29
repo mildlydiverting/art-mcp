@@ -345,8 +345,16 @@ Live, only the Cleveland and Wellcome requests were tried: run the smoke test fo
 use the smoke test. There is no rights field, so copyright notices are read from the credits and description.
 `date_created` can be a release date; Goddard's 2017 bulk upload gets no date.
 
-**Yale is parked.** open-museum-mcp found that Yale's LUX search now answers automated requests with a bot
-challenge. The alternative is a bundled, harvested index. Kim chose NASA first (2026-12-28).
+**Chicago images in HTML files** (`fix/chicago-image-advice`, 0.3.8, cut from `feat/medium-in-search`):
+`get_artwork_image` works for `artic`, but its description still said those images usually fail. Corrected.
+Chicago does refuse its images when another web page or a local file links to them (tested in a browser,
+2026-12-29), so the description now says to put the image data inside the file.
+
+**Yale is parked.** Confirmed 2026-12-29: LUX's own settings (`https://lux.collections.yale.edu/env`) have
+`useWafChallenge: true`, and a plain search request got `202`, `x-amzn-waf-action: challenge` and an empty
+body. Yale's `lux-frontend` README says non-browser research clients need a separate, authenticated option,
+so the route is to ask Yale. The alternative is a bundled, harvested index. `luxy` uses the same public
+API. art-mcp's own request has not been tried.
 
 **Needs Kim** (also in the plan note, section 1):
 
