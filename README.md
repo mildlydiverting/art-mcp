@@ -6,7 +6,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server for searching museum collections and viewing artwork images and metadata — right inside Claude (or any MCP client).
 
-It works out of the box with fifteen sources that need **no API key**, and can pull in seven more if you provide free keys (six keys, since the two Europeana sources share one).
+It works out of the box with sixteen sources that need **no API key**, and can pull in seven more if you provide free keys (six keys, since the two Europeana sources share one).
 
 ## Sources
 
@@ -26,6 +26,7 @@ It works out of the box with fifteen sources that need **no API key**, and can p
 | Princeton University Art Museum | `puam` | Encyclopaedic: European and American art, prints and drawings, photographs, Asian art, ancient art | none |
 | Wellcome Collection | `wellcome` | Medicine, health and the body: prints, drawings, photographs, ephemera, manuscripts, film, audio | none |
 | Wellcome Collection, books and archives | `wellcome-library` | Books, journals and archives on medicine and its history. Searched only when named, never by `all` | none |
+| NASA Image and Video Library | `nasa` | Space, Earth from above, flight: photographs, artist's concepts, film, audio | none |
 | Wikidata / Wikimedia Commons | `wikidata` | Latin America and anywhere without a museum API | none |
 | Harvard Art Museums | `harvard` | Encyclopaedic | free ([request one](https://docs.google.com/forms/d/1Fe1H4nOhFkrLpaeBpLAnSrIMYvcAxnYWm0IU9a6IkFA/viewform)) |
 | Smithsonian Open Access | `smithsonian` | African, Asian, Indigenous American | free ([sign up](https://api.data.gov/signup/)) |
@@ -172,6 +173,21 @@ needs no key. Two sources share one adapter:
   long-term loan to the Science Museum since 1976, so `3-D Objects` here is a small set.
 - Items that need a reader's login have no image URL, only the link to Wellcome's page.
 
+### A note on NASA
+
+The [NASA Image and Video Library](https://images.nasa.gov) isn't an art collection. It's
+here for unexpected finds: craters on Mercury are named after artists, so searching
+"Hokusai" finds one.
+
+- **It has no rights field.** NASA says its material is
+  [generally not subject to copyright in the United States](https://www.nasa.gov/nasa-brand-center/images-and-media/),
+  but some items belong to others. `license` repeats any copyright notice found in the record.
+  Finding none doesn't prove there is none, so read the description too.
+- **NASA's logos are protected,** and pictures of people need care in commercial use.
+- **Dates are NASA's own,** and can be a release date, not when a picture was taken. Items from
+  Goddard's December 2017 bulk upload carry only the upload date, so they show no date.
+- `records` searches include film and audio; `with_images` gives still images only.
+
 ### A note on Rijksmuseum
 
 This uses [Rijksmuseum Data Services](https://data.rijksmuseum.nl/docs/), which needs no
@@ -245,7 +261,7 @@ Restart the client, then try: *"Search the Met for Van Gogh and show me an image
 
 ### Adding API keys
 
-All optional — fifteen sources work without any key. The server reads keys from the process
+All optional — sixteen sources work without any key. The server reads keys from the process
 environment, so pass them through your MCP client's `env` block; a bare `.env` file is
 **not** loaded automatically.
 
@@ -363,6 +379,10 @@ Wellcome Collection: [Wellcome privacy statement](https://wellcome.org/about-us/
 ### `wellcome-library`
 
 Same as `wellcome`.
+
+### `nasa`
+
+NASA: [Web Privacy Policy and Important Notices](https://www.nasa.gov/privacy/)
 
 ### `wikidata`
 

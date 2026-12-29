@@ -27,6 +27,7 @@ const HOLDERS: Partial<Record<Source, { name: string; location: string }>> = {
   puam: { name: "Princeton University Art Museum", location: "Princeton, New Jersey" },
   wellcome: { name: "Wellcome Collection", location: "London" },
   "wellcome-library": { name: "Wellcome Collection", location: "London" },
+  nasa: { name: "NASA", location: "Washington, DC" },
 };
 
 // --- Reading the record ------------------------------------------------------
