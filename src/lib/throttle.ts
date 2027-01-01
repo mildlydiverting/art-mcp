@@ -27,6 +27,10 @@ const SERVERS: { hosts: string[]; limits: Limits }[] = [
   // https://api.artic.edu/docs/
   { hosts: ["api.artic.edu"], limits: { concurrent: 1, gapMs: 1_000 } },
   { hosts: ["www.artic.edu"], limits: { concurrent: 1, gapMs: 1_000 } },
+  // robots.txt asks for five seconds between requests (Crawl-delay: 5). The API
+  // and the images are on the same host. Its docs list 429 but give no number.
+  // https://kokoelma.kansallisgalleria.fi/robots.txt
+  { hosts: ["kokoelma.kansallisgalleria.fi"], limits: { concurrent: 1, gapMs: 5_000 } },
   // No published limit, but a search needs several requests per result.
   { hosts: ["data.rijksmuseum.nl", "id.rijksmuseum.nl"], limits: { concurrent: 6, gapMs: 100 } },
   // No published limit; the search service struggles at times.

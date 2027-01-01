@@ -2,6 +2,7 @@ import type { Provider, Source } from "../types.js";
 import { articProvider } from "./artic.js";
 import { clevelandProvider } from "./cleveland.js";
 import { europeanaArchivesProvider, europeanaProvider } from "./europeana.js";
+import { fngProvider } from "./fng.js";
 import { gettyProvider } from "./getty.js";
 import { harvardProvider } from "./harvard.js";
 import { japanSearchProvider } from "./japansearch.js";
@@ -45,6 +46,7 @@ export const providers: Provider[] = [
   wellcomeProvider,
   wellcomeLibraryProvider,
   nasaProvider,
+  fngProvider,
   wikidataProvider,
 ];
 

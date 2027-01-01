@@ -22,6 +22,7 @@ export const SOURCES = [
   "wellcome",
   "wellcome-library",
   "nasa",
+  "fng",
   "wikidata",
 ] as const;
 

@@ -40,6 +40,7 @@ const QUERIES: Record<Source, string> = {
   wellcome: "Gillray",
   "wellcome-library": "Culpeper herbal",
   nasa: "Hokusai",
+  fng: "Halonen",
   wikidata: "Tarsila do Amaral",
 };
 

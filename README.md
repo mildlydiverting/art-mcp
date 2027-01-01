@@ -35,6 +35,7 @@ It works out of the box with sixteen sources that need **no API key**, and can p
 | Europeana, library and archive material | `europeana-archives` | Books, manuscripts, newspapers, audio, video, 3D. Searched only when named, never by `all` | same key as `europeana` |
 | Paris Musées (14 City of Paris museums) | `parismusees` | Paris history, 19th-century French art, fashion, Victor Hugo, Balzac. **French only** | free ([create an account](https://apicollections.parismusees.paris.fr/)) |
 | Museum Data Service | `mds` | Object records from UK museums: local and social history, everyday things, art. Few images | free ([request a Search API key](https://museumdata.uk/using-data/our-apis/)) |
+| Finnish National Gallery | `fng` | Finnish art, Nordic and European painting, artists\' letters and archives | free ([sign in with GitHub](https://kokoelma.kansallisgalleria.fi/apikey/form)) |
 
 ### Looking beyond Europe and the United States
 
@@ -188,6 +189,17 @@ here for unexpected finds: craters on Mercury are named after artists, so search
   Goddard's December 2017 bulk upload carry only the upload date, so they show no date.
 - `records` searches include film and audio; `with_images` gives still images only.
 
+### A note on the Finnish National Gallery
+
+Ateneum, Kiasma, Sinebrychoff, the state art collection and the archives.
+
+- **Images are CC0,** as the [API docs](https://kokoelma.kansallisgalleria.fi/api/swagger/) say.
+  art-mcp still reads the licence on each image, and passes on what it finds.
+- **Search first.** The API can't fetch one object by its id, so art-mcp keeps the records
+  from recent searches. After a restart, search for the work again.
+- **It is slow on purpose.** The [robots.txt](https://kokoelma.kansallisgalleria.fi/robots.txt)
+  asks for five seconds between requests, and art-mcp waits that long, images included.
+
 ### A note on Rijksmuseum
 
 This uses [Rijksmuseum Data Services](https://data.rijksmuseum.nl/docs/), which needs no
@@ -277,7 +289,8 @@ environment, so pass them through your MCP client's `env` block; a bare `.env` f
         "TEPAPA_API_KEY": "your-key-here",
         "EUROPEANA_API_KEY": "your-key-here",
         "PARISMUSEES_API_KEY": "your-key-here",
-        "MUSEUMDATASERVICE_API_KEY": "your-key-here"
+        "MUSEUMDATASERVICE_API_KEY": "your-key-here",
+        "FNG_API_KEY": "your-key-here"
       }
     }
   }
@@ -387,6 +400,10 @@ NASA: [Web Privacy Policy and Important Notices](https://www.nasa.gov/privacy/)
 ### `wikidata`
 
 Wikidata and Wikimedia Commons: [Wikimedia Foundation Privacy Policy](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy)
+
+### `fng`
+
+Finnish National Gallery: [Privacy Policies](https://kokoelma.kansallisgalleria.fi/en/tietosuoja)
 
 ### `harvard`
 

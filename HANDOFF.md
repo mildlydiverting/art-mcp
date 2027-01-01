@@ -40,7 +40,7 @@ is remote `upstream`.
   with `npm test`.
 - `.env.example`: shows which API keys exist.
 
-## Sources (23)
+## Sources (24)
 
 Keyless: `met`, `artic`, `cleveland`, `rijksmuseum`, `nationalgallery`,
 `whitney`, `smk`, `risd`, `getty`, `vam`, `japansearch`, `puam`, `wellcome`,
@@ -48,7 +48,7 @@ Keyless: `met`, `artic`, `cleveland`, `rijksmuseum`, `nationalgallery`,
 Need a key in `.env`: `harvard` (`HARVARD_API_KEY`), `smithsonian`
 (`SMITHSONIAN_API_KEY`), `tepapa` (`TEPAPA_API_KEY`), `europeana` and
 `europeana-archives` (both `EUROPEANA_API_KEY`), `parismusees`
-(`PARISMUSEES_API_KEY`), `mds` (`MUSEUMDATASERVICE_API_KEY`). A source with no key is
+(`PARISMUSEES_API_KEY`), `fng` (`FNG_API_KEY`), `mds` (`MUSEUMDATASERVICE_API_KEY`). A source with no key is
 skipped, not an error.
 
 `europeana-archives` and `wellcome-library` (library and archive material) are
@@ -234,6 +234,23 @@ the Search API key), sent as a Bearer header. Adapter `src/providers/mds.ts`, te
 - Checked live 2026-12-08 with `npm run smoke`: search, detail and image pass. 21 passed;
   `smk` search failed once with "fetch failed" (untouched by this branch).
 
+## Finnish National Gallery (2027-01-01)
+
+Branch `add-finnish-gallery`, cut from `main` (0.3.8), version 0.3.11 (0.3.9 and 0.3.10 are the
+held Albert-Kahn and Science Museum branches). `fng`, key `FNG_API_KEY` in an `x-api-key`
+header. Adapter `src/providers/fng.ts`, tests `test/fng.test.ts`.
+
+- `POST /api/v1/search` (max 200 results, no paging) and `GET /api/v1/objects` (a dump of
+  everything, about 30 MB compressed, no key). **No request for one object.** `get_artwork`
+  uses records kept from earlier searches, else searches for the id or inventory number.
+- robots.txt allows `/api/` and `/media-assets/`, with `Crawl-delay: 5`: one request at a
+  time, five seconds apart.
+- In the dump on 2027-01-01: 89,416 records, 55,419 images, every image licensed `CC0`.
+- **The search endpoint has not been called** (no key yet). To check with the smoke test and
+  by hand: does `searchTerms` find artists' names as well as titles; does it find an object
+  id or inventory number (if not, `get_artwork` works only after a search); how are several
+  words treated?
+
 ## Known source problems
 
 - **Cloudflare bot challenges (403 with `cf-mitigated: challenge`)** block:
@@ -380,7 +397,7 @@ two `pr/` branches: they are for Lucas's repo.
 ## Running locally
 
 - Keys live in the macOS Keychain. Run with them via
-  `~/bin/mcp-keychain.sh HARVARD_API_KEY SMITHSONIAN_API_KEY TEPAPA_API_KEY EUROPEANA_API_KEY PARISMUSEES_API_KEY MUSEUMDATASERVICE_API_KEY -- npm run smoke`
+  `~/bin/mcp-keychain.sh HARVARD_API_KEY SMITHSONIAN_API_KEY TEPAPA_API_KEY EUROPEANA_API_KEY PARISMUSEES_API_KEY MUSEUMDATASERVICE_API_KEY FNG_API_KEY -- npm run smoke`
 - Claude Desktop runs `dist/index.js`: `npm run build`, then Cmd+Q and reopen.
 - **Always run the smoke test through the wrapper.** A bare `npm run smoke` has no keys, so
   `harvard`, `smithsonian`, `tepapa`, `europeana` (both) and `parismusees` show ⏭️ skipped

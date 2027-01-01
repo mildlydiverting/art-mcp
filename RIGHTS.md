@@ -43,6 +43,7 @@ from this project's own notes or code that still needs confirming on the officia
 | `europeana-archives` | Same as `europeana` | Same as `europeana` | [Terms of use](https://europeana.eu/en/rights/terms-of-use) | `edm:rights` | 2026-12-26 |
 | `parismusees` | Reuse allowed for information, teaching and professional purposes; cite Paris Musées and link to its site | CC0 where marked; others all rights reserved | [Terms of use, in French](https://www.parismuseescollections.paris.fr/conditions-generales-d-utilisation) | `fieldImageLibre`, `fieldImageDroits` | 2026-12-26 |
 | `mds` | Set by each museum, on each record. Credit the museum and Museum Data Service | Not covered by the record's licence; check with the museum | [Search API terms and fair use](https://museumdata.uk/using-data/search-api-terms-and-fair-use-guidance/) | `data_use_licence`, `licence_url` | 2026-12-26 |
+| `fng` | Not stated | CC0, per the API docs and each image\'s licence field | [API docs](https://kokoelma.kansallisgalleria.fi/api/swagger/), [robots.txt](https://kokoelma.kansallisgalleria.fi/robots.txt) (crawl delay of 5 seconds). No separate API terms were found | `multimedia[].license` | 2027-01-01 |
 
 ## Credit wording
 
@@ -76,6 +77,7 @@ before relying on any of it.
 | **`europeana`**, **`europeana-archives`** | Metadata: attribute the data providers "whenever possible". Items: follow the rights shown with each | [Terms of use](https://europeana.eu/en/rights/terms-of-use) | "<provider>, via Europeana" (already there) |
 | **`parismusees`** | Name the work, its author, "Paris Musées" and the museum, and link to Paris Musées. Opening words of the CC0 clause are cut off on the page † | [Terms of use](https://www.parismuseescollections.paris.fr/conditions-generales-d-utilisation) (section 1.3.1) | "Source: Paris Musées" and its link, when a free image is shown |
 | **`mds`** | Credit the museum and Museum Data Service. Its example: "Data courtesy of [Museum] via museumdata.uk. Licensed under [licence]" | [Search API terms](https://museumdata.uk/using-data/search-api-terms-and-fair-use-guidance/) | That wording, with "Record data licensed under", since the licence does not cover the image |
+| **`fng`** | Nothing asked: CC0. Its object pages credit \"Photo: Finnish National Gallery / <photographer>\" | [Example object page](https://kokoelma.kansallisgalleria.fi/en/object/580610) | \"Finnish National Gallery / <museum>\", and that photo line when the record names a photographer |
 
 ## Known gaps
 

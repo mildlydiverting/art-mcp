@@ -28,6 +28,7 @@ const HOLDERS: Partial<Record<Source, { name: string; location: string }>> = {
   wellcome: { name: "Wellcome Collection", location: "London" },
   "wellcome-library": { name: "Wellcome Collection", location: "London" },
   nasa: { name: "NASA", location: "Washington, DC" },
+  fng: { name: "Finnish National Gallery", location: "Helsinki" },
 };
 
 // --- Reading the record ------------------------------------------------------
