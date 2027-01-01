@@ -246,10 +246,11 @@ header. Adapter `src/providers/fng.ts`, tests `test/fng.test.ts`.
 - robots.txt allows `/api/` and `/media-assets/`, with `Crawl-delay: 5`: one request at a
   time, five seconds apart.
 - In the dump on 2027-01-01: 89,416 records, 55,419 images, every image licensed `CC0`.
-- **The search endpoint has not been called** (no key yet). To check with the smoke test and
-  by hand: does `searchTerms` find artists' names as well as titles; does it find an object
-  id or inventory number (if not, `get_artwork` works only after a search); how are several
-  words treated?
+- Checked live 2027-01-01 (Kim, `npm run smoke -- fng`): search, detail and image pass.
+- **Still unchecked:** whether `searchTerms` finds an object id or inventory number (the smoke
+  test reads detail from its own search, so it does not show this; if it does not,
+  `get_artwork` works only after a search); how several words are treated; artists' names
+  against titles.
 
 ## Known source problems
 

@@ -1,6 +1,5 @@
 // Finnish National Gallery mapping. Records follow the shape of the museum's data
-// dump seen on 2027-01-01, trimmed. The search endpoint itself needs a key and has
-// not been called.
+// dump seen on 2027-01-01, trimmed.
 import { afterEach, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { cite } from "../src/lib/citation.js";
