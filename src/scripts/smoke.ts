@@ -10,6 +10,7 @@
  * Run locally with `npm run smoke`, or name sources to check only those:
  * `npm run smoke -- getty met`. GitHub runs it weekly (smoke.yml).
  */
+import { HttpError } from "../lib/http.js";
 import { fetchImage } from "../lib/image.js";
 import { getProvider } from "../providers/index.js";
 import type { Provider, Source } from "../types.js";
@@ -121,12 +122,19 @@ async function attempt<T>(fn: () => Promise<T>): Promise<[T, number]> {
       return await timed(fn);
     } catch (err) {
       last = err;
+      // A refused key or request will be refused again: don't keep asking.
+      if (refused(err)) break;
       if (tries < RETRIES) {
         await new Promise((resolve) => setTimeout(resolve, 2000 * (tries + 1)));
       }
     }
   }
   throw last;
+}
+
+function refused(err: unknown): boolean {
+  const cause = err instanceof TimedError ? err.cause : err;
+  return cause instanceof HttpError && (cause.status === 401 || cause.status === 403);
 }
 
 function describe(err: unknown): string {
